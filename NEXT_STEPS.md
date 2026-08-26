@@ -1,13 +1,30 @@
 # QuickToolbox — status & what's left for you
 
-This is a free, no-backend, browser-only tools website (QR generator, password
-generator, unit converter, JSON formatter, word counter, markdown previewer,
-color tools, base64 encoder, case converter, lorem ipsum generator).
+This is a free, no-backend, browser-only tools website: 16 tools (QR generator,
+password generator, unit converter, JSON formatter, word counter, markdown
+previewer, color tools, base64 encoder, case converter, lorem ipsum generator,
+text diff checker, regex tester, timestamp converter, UUID generator, hash
+generator, CSV⇄JSON converter), plus a `/blog/` with 3 articles for organic
+search traffic.
 
 ## What I built autonomously
-- Full site scaffold, shared styling, homepage, about page, 10 working tool
-  pages, `robots.txt`, `sitemap.xml`.
+- Full site scaffold, shared styling, homepage, about page, 16 working tool
+  pages, a 3-post blog, `robots.txt`, `sitemap.xml`, favicon, `.nojekyll`.
+- "How to use" + FAQ content on every tool page (real, tool-specific content —
+  needed for both SEO and AdSense's content-quality bar, not filler).
 - Everything is static HTML/CSS/vanilla JS. No server, no API keys, no cost.
+- Ran a dedicated security/accessibility audit pass afterward: fixed several
+  unlabeled form controls, added accessible names to ambiguous buttons and
+  the QR canvas, added Subresource Integrity to the 3 external CDN scripts
+  (marked, DOMPurify, qrcode-generator — all pinned exact versions), and
+  found + fixed a real prototype-pollution-adjacent bug in the CSV↔JSON tool.
+- **Caught and fixed one real functional bug**: the QR code generator was
+  built against a CDN URL that 404'd (a different, unrelated npm package's
+  path was assumed), so it silently never worked. Replaced with a verified,
+  working library (`qrcode-generator@1.5.2`) and rewrote the rendering to
+  draw directly onto the canvas. Every external script URL in the site has
+  now been individually curl-verified to return real content, not just
+  assumed correct.
 
 ## Why it can't make money yet (unavoidable human steps)
 These require a verified human identity / legal agreement, so I can't do them
