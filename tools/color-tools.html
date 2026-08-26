@@ -44,14 +44,14 @@
   <div class="card">
     <div class="row">
       <div>
-        <label for="rgb-output">RGB</label>
-        <div id="rgb-output" class="output">rgb(108, 140, 255)</div>
-        <button type="button" class="secondary" data-copy="rgb-output">Copy</button>
+        <label id="rgb-output-label">RGB</label>
+        <div id="rgb-output" class="output" role="region" aria-labelledby="rgb-output-label">rgb(108, 140, 255)</div>
+        <button type="button" class="secondary" data-copy="rgb-output" aria-label="Copy RGB value">Copy</button>
       </div>
       <div>
-        <label for="hsl-output">HSL</label>
-        <div id="hsl-output" class="output">hsl(228, 100%, 71%)</div>
-        <button type="button" class="secondary" data-copy="hsl-output">Copy</button>
+        <label id="hsl-output-label">HSL</label>
+        <div id="hsl-output" class="output" role="region" aria-labelledby="hsl-output-label">hsl(228, 100%, 71%)</div>
+        <button type="button" class="secondary" data-copy="hsl-output" aria-label="Copy HSL value">Copy</button>
       </div>
     </div>
   </div>

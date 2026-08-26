@@ -116,12 +116,16 @@
     wrapper.id = 'hash-block-' + algo;
 
     var label = document.createElement('label');
+    label.id = 'hash-label-' + algo;
     label.textContent = algo;
     wrapper.appendChild(label);
 
     var output = document.createElement('div');
     output.className = 'output';
     output.style.marginTop = '0';
+    // The <label> above isn't tied to a form control, so name the box directly.
+    output.setAttribute('role', 'region');
+    output.setAttribute('aria-labelledby', label.id);
     output.textContent = '—';
     wrapper.appendChild(output);
 
@@ -129,6 +133,8 @@
     copyBtn.type = 'button';
     copyBtn.className = 'secondary';
     copyBtn.textContent = 'Copy';
+    // All four buttons read "Copy", so name each one for screen readers.
+    copyBtn.setAttribute('aria-label', 'Copy ' + algo + ' hash');
     copyBtn.addEventListener('click', function () {
       if (!values[algo]) return;
       copyText(values[algo]);

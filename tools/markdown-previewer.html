@@ -87,8 +87,8 @@
         <textarea id="markdown-input" spellcheck="false"></textarea>
       </div>
       <div>
-        <label for="preview">Preview</label>
-        <div id="preview"></div>
+        <label id="preview-label">Preview</label>
+        <div id="preview" role="region" aria-labelledby="preview-label"></div>
       </div>
     </div>
   </div>
@@ -128,8 +128,8 @@
   <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js" integrity="sha384-zbcZAIxlvJtNE3Dp5nxLXdXtXyxwOdnILY1TDPVmKFhl4r4nSUG1r8bcFXGVa4Te" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js" integrity="sha384-vdScihEZCfbPnBQf+lc7LgXUdJVYyhC3yWHUW5C5P5GpHRqVnaM6HJELJxT6IqwM" crossorigin="anonymous"></script>
 <script>
   var input = document.getElementById('markdown-input');
   var preview = document.getElementById('preview');

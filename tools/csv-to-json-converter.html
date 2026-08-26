@@ -202,7 +202,9 @@
       }
     }
 
-    var seen = {};
+    // Null-prototype maps so a column literally named "__proto__" (or any
+    // other Object.prototype key) is stored and compared like any other name.
+    var seen = Object.create(null);
     for (var s = 0; s < headers.length; s++) {
       if (Object.prototype.hasOwnProperty.call(seen, headers[s])) {
         throw new Error('Header row: the column name "' + headers[s] + '" appears more than once. ' +
@@ -218,7 +220,7 @@
           (rows[r].length === 1 ? '' : 's') + ' but the header row has ' + headers.length +
           '. Every row must have the same number of columns.');
       }
-      var obj = {};
+      var obj = Object.create(null);
       for (var c = 0; c < headers.length; c++) {
         obj[headers[c]] = rows[r][c];
       }
@@ -267,7 +269,7 @@
 
     // Header row = union of all keys, in first-seen order.
     var headers = [];
-    var seen = {};
+    var seen = Object.create(null);
     for (var i = 0; i < parsed.length; i++) {
       var item = parsed[i];
       if (item === null || typeof item !== 'object' || Array.isArray(item)) {
@@ -290,12 +292,20 @@
     for (var r = 0; r < parsed.length; r++) {
       var row = [];
       for (var c = 0; c < headers.length; c++) {
-        row.push(escapeCsvField(parsed[r][headers[c]]));
+        // hasOwnProperty, so a missing "__proto__" column reads as blank
+        // instead of picking up Object.prototype.
+        row.push(escapeCsvField(
+          Object.prototype.hasOwnProperty.call(parsed[r], headers[c])
+            ? parsed[r][headers[c]]
+            : ''
+        ));
       }
       lines.push(row.join(','));
     }
 
-    return lines.join('\n');
+    // Return the row count alongside the text: a field may contain newlines,
+    // so counting lines in the output would overcount the rows.
+    return { csv: lines.join('\n'), count: parsed.length };
   }
 
   /* ---------- UI wiring ---------- */
@@ -317,9 +327,8 @@
         showStatus('Converted ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' to JSON.', false);
       } else {
         var csv = jsonToCsv(inputEl.value);
-        outputEl.value = csv;
-        var rowCount = csv.split('\n').length - 1;
-        showStatus('Converted ' + rowCount + ' object' + (rowCount === 1 ? '' : 's') + ' to CSV.', false);
+        outputEl.value = csv.csv;
+        showStatus('Converted ' + csv.count + ' object' + (csv.count === 1 ? '' : 's') + ' to CSV.', false);
       }
     } catch (err) {
       outputEl.value = '';

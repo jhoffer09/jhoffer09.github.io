@@ -43,7 +43,7 @@
     <div id="qr-message" class="output" style="display:none;"></div>
 
     <div id="qr-canvas-wrap" style="margin-top:16px; text-align:center;">
-      <canvas id="qr-canvas"></canvas>
+      <canvas id="qr-canvas" role="img" aria-label="QR code generated from the text or URL you entered above"></canvas>
     </div>
 
     <button id="qr-download" type="button">Download PNG</button>
@@ -87,7 +87,7 @@
   <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode.min.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
 (function () {
   var textEl = document.getElementById('qr-text');
@@ -98,6 +98,10 @@
   var downloadBtn = document.getElementById('qr-download');
 
   var debounceTimer = null;
+
+  if (typeof qrcode !== 'undefined' && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+  }
 
   function showMessage(msg) {
     messageEl.textContent = msg;
@@ -112,6 +116,29 @@
     downloadBtn.disabled = false;
   }
 
+  function drawQrCode(qr, targetSize) {
+    var moduleCount = qr.getModuleCount();
+    var quietZone = 4; // modules; matches the QR spec's minimum recommended quiet zone
+    var totalModules = moduleCount + quietZone * 2;
+    var cellPx = Math.max(1, Math.floor(targetSize / totalModules));
+    var canvasPx = cellPx * totalModules;
+
+    canvas.width = canvasPx;
+    canvas.height = canvasPx;
+
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvasPx, canvasPx);
+    ctx.fillStyle = '#000000';
+    for (var row = 0; row < moduleCount; row++) {
+      for (var col = 0; col < moduleCount; col++) {
+        if (qr.isDark(row, col)) {
+          ctx.fillRect((col + quietZone) * cellPx, (row + quietZone) * cellPx, cellPx, cellPx);
+        }
+      }
+    }
+  }
+
   function generate() {
     var text = textEl.value.trim();
     var size = parseInt(sizeEl.value, 10) || 300;
@@ -121,18 +148,20 @@
       return;
     }
 
-    if (typeof QRCode === 'undefined') {
+    if (typeof qrcode === 'undefined') {
       showMessage('QR code library failed to load. Check your connection and reload the page.');
       return;
     }
 
-    QRCode.toCanvas(canvas, text, { width: size, margin: 2 }, function (error) {
-      if (error) {
-        showMessage('Could not generate a QR code for this input: ' + error.message);
-        return;
-      }
+    try {
+      var qr = qrcode(0, 'M'); // typeNumber 0 = auto-select smallest size that fits
+      qr.addData(text);
+      qr.make();
+      drawQrCode(qr, size);
       clearMessage();
-    });
+    } catch (error) {
+      showMessage('Could not generate a QR code for this input: text is likely too long. Try shortening it.');
+    }
   }
 
   function debouncedGenerate() {
