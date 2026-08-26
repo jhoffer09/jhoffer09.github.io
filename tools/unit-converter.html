@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter — QuickToolbox</title>
+<meta name="description" content="Convert between length, weight, and temperature units instantly in your browser. No sign-up, no ads getting in the way.">
+<link rel="canonical" href="https://example.com/tools/unit-converter.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Unit Converter</h1>
+  <p class="tool-desc">Convert length, weight, and temperature units live as you type.</p>
+
+  <div class="card">
+    <label for="uc-category">Category</label>
+    <select id="uc-category">
+      <option value="length">Length</option>
+      <option value="weight">Weight</option>
+      <option value="temperature">Temperature</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label for="uc-value">Value</label>
+        <input type="number" id="uc-value" value="1">
+      </div>
+      <div>
+        <label for="uc-from">From</label>
+        <select id="uc-from"></select>
+      </div>
+      <div>
+        <label for="uc-to">To</label>
+        <select id="uc-to"></select>
+      </div>
+    </div>
+
+    <div id="uc-output" class="output">Enter a value to convert.</div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<script>
+(function () {
+  var categoryEl = document.getElementById('uc-category');
+  var valueEl = document.getElementById('uc-value');
+  var fromEl = document.getElementById('uc-from');
+  var toEl = document.getElementById('uc-to');
+  var outputEl = document.getElementById('uc-output');
+
+  // Length and weight units are defined as a multiplier relative to a base
+  // unit (meters for length, grams for weight). Temperature needs real
+  // formulas since it isn't a linear-through-zero scale.
+  var UNITS = {
+    length: {
+      base: 'm',
+      units: {
+        mm: { label: 'Millimeters (mm)', factor: 0.001 },
+        cm: { label: 'Centimeters (cm)', factor: 0.01 },
+        m: { label: 'Meters (m)', factor: 1 },
+        km: { label: 'Kilometers (km)', factor: 1000 },
+        in: { label: 'Inches (in)', factor: 0.0254 },
+        ft: { label: 'Feet (ft)', factor: 0.3048 },
+        yd: { label: 'Yards (yd)', factor: 0.9144 },
+        mi: { label: 'Miles (mi)', factor: 1609.344 }
+      }
+    },
+    weight: {
+      base: 'g',
+      units: {
+        mg: { label: 'Milligrams (mg)', factor: 0.001 },
+        g: { label: 'Grams (g)', factor: 1 },
+        kg: { label: 'Kilograms (kg)', factor: 1000 },
+        oz: { label: 'Ounces (oz)', factor: 28.349523125 },
+        lb: { label: 'Pounds (lb)', factor: 453.59237 }
+      }
+    },
+    temperature: {
+      units: {
+        c: { label: 'Celsius (°C)' },
+        f: { label: 'Fahrenheit (°F)' },
+        k: { label: 'Kelvin (K)' }
+      }
+    }
+  };
+
+  function populateUnits(category) {
+    var units = UNITS[category].units;
+    var keys = Object.keys(units);
+
+    fromEl.innerHTML = '';
+    toEl.innerHTML = '';
+
+    keys.forEach(function (key) {
+      var optFrom = document.createElement('option');
+      optFrom.value = key;
+      optFrom.textContent = units[key].label;
+      fromEl.appendChild(optFrom);
+
+      var optTo = document.createElement('option');
+      optTo.value = key;
+      optTo.textContent = units[key].label;
+      toEl.appendChild(optTo);
+    });
+
+    fromEl.value = keys[0];
+    toEl.value = keys.length > 1 ? keys[1] : keys[0];
+  }
+
+  function celsiusToUnit(celsius, unit) {
+    if (unit === 'c') return celsius;
+    if (unit === 'f') return celsius * 9 / 5 + 32;
+    if (unit === 'k') return celsius + 273.15;
+  }
+
+  function unitToCelsius(value, unit) {
+    if (unit === 'c') return value;
+    if (unit === 'f') return (value - 32) * 5 / 9;
+    if (unit === 'k') return value - 273.15;
+  }
+
+  function convert() {
+    var category = categoryEl.value;
+    var rawValue = valueEl.value.trim();
+
+    if (rawValue === '') {
+      outputEl.textContent = 'Enter a value to convert.';
+      return;
+    }
+
+    var value = parseFloat(rawValue);
+    if (isNaN(value)) {
+      outputEl.textContent = 'Enter a valid number.';
+      return;
+    }
+
+    var fromUnit = fromEl.value;
+    var toUnit = toEl.value;
+    var result;
+
+    if (category === 'temperature') {
+      var celsius = unitToCelsius(value, fromUnit);
+      result = celsiusToUnit(celsius, toUnit);
+    } else {
+      var units = UNITS[category].units;
+      var baseValue = value * units[fromUnit].factor;
+      result = baseValue / units[toUnit].factor;
+    }
+
+    var formatted = Math.round(result * 1e6) / 1e6;
+    outputEl.textContent = value + ' ' + fromUnit + ' = ' + formatted + ' ' + toUnit;
+  }
+
+  categoryEl.addEventListener('change', function () {
+    populateUnits(categoryEl.value);
+    convert();
+  });
+
+  fromEl.addEventListener('change', convert);
+  toEl.addEventListener('change', convert);
+  valueEl.addEventListener('input', convert);
+
+  populateUnits(categoryEl.value);
+  convert();
+})();
+</script>
+</body>
+</html>

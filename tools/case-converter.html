@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Case Converter — QuickToolbox</title>
+<meta name="description" content="Convert text between UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, and kebab-case instantly.">
+<link rel="canonical" href="https://example.com/tools/case-converter.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Text Case Converter</h1>
+  <p class="tool-desc">Paste your text, pick a case, and get an instantly converted result.</p>
+
+  <div class="card">
+    <label for="input-text">Input text</label>
+    <textarea id="input-text" placeholder="Type or paste text here...">The Quick Brown Fox jumps over the lazy dog</textarea>
+
+    <div class="row" style="margin-top: 14px;">
+      <button type="button" class="case-btn" data-case="upper">UPPERCASE</button>
+      <button type="button" class="case-btn" data-case="lower">lowercase</button>
+      <button type="button" class="case-btn" data-case="title">Title Case</button>
+      <button type="button" class="case-btn" data-case="sentence">Sentence case</button>
+      <button type="button" class="case-btn" data-case="camel">camelCase</button>
+      <button type="button" class="case-btn" data-case="pascal">PascalCase</button>
+      <button type="button" class="case-btn" data-case="snake">snake_case</button>
+      <button type="button" class="case-btn" data-case="kebab">kebab-case</button>
+    </div>
+
+    <label for="output-text">Result</label>
+    <div id="output-text" class="output">The Quick Brown Fox jumps over the lazy dog</div>
+    <button id="copy-btn" type="button" class="secondary">Copy</button>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="copied-toast">Copied!</div>
+
+<style>
+  .case-btn { margin-top: 0; }
+  .row { margin-bottom: -4px; }
+</style>
+
+<script>
+(function () {
+  var inputEl = document.getElementById('input-text');
+  var outputEl = document.getElementById('output-text');
+  var copyBtn = document.getElementById('copy-btn');
+  var toast = document.getElementById('copied-toast');
+
+  // Splits text into "words" for the compound cases (camel/pascal/
+  // snake/kebab). Inserts boundaries at existing lowerUpper and
+  // ACRONYMWord transitions, then splits on any run of characters
+  // that aren't letters or digits.
+  function splitWords(str) {
+    return str
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .split(/[^A-Za-z0-9]+/)
+      .filter(Boolean);
+  }
+
+  function capitalize(word) {
+    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+  }
+
+  var converters = {
+    upper: function (text) {
+      return text.toUpperCase();
+    },
+    lower: function (text) {
+      return text.toLowerCase();
+    },
+    title: function (text) {
+      return text.toLowerCase().replace(/[^\s]+/g, function (word) {
+        return capitalize(word);
+      });
+    },
+    sentence: function (text) {
+      var lower = text.toLowerCase();
+      return lower.replace(/(^\s*[a-z])|([.!?]\s+[a-z])/g, function (match) {
+        return match.toUpperCase();
+      });
+    },
+    camel: function (text) {
+      var words = splitWords(text);
+      if (words.length === 0) return '';
+      return words[0].toLowerCase() + words.slice(1).map(capitalize).join('');
+    },
+    pascal: function (text) {
+      return splitWords(text).map(capitalize).join('');
+    },
+    snake: function (text) {
+      return splitWords(text).map(function (w) { return w.toLowerCase(); }).join('_');
+    },
+    kebab: function (text) {
+      return splitWords(text).map(function (w) { return w.toLowerCase(); }).join('-');
+    }
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('.case-btn'), function (btn) {
+    btn.addEventListener('click', function () {
+      var fn = converters[btn.getAttribute('data-case')];
+      outputEl.textContent = fn(inputEl.value);
+    });
+  });
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () {
+      toast.classList.remove('show');
+    }, 1200);
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast);
+    } else {
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(textarea);
+      showToast();
+    }
+  });
+})();
+</script>
+</body>
+</html>

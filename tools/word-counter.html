@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word & Character Counter — QuickToolbox</title>
+<meta name="description" content="Count words, characters, sentences, paragraphs, and estimated reading time as you type — free and instant.">
+<link rel="canonical" href="https://example.com/tools/word-counter.html">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat-box .stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-box .stat-label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Word & Character Counter</h1>
+  <p class="tool-desc">Type or paste text below to see live word, character, sentence, and paragraph counts, plus estimated reading time.</p>
+
+  <div class="card">
+    <label for="text-input">Text</label>
+    <textarea id="text-input" rows="14" placeholder="Start typing or paste your text here..."></textarea>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-value" id="stat-words">0</div>
+        <div class="stat-label">Words</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-chars">0</div>
+        <div class="stat-label">Characters</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-chars-no-space">0</div>
+        <div class="stat-label">Characters (no spaces)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-sentences">0</div>
+        <div class="stat-label">Sentences</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-paragraphs">0</div>
+        <div class="stat-label">Paragraphs</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="stat-reading-time">&lt; 1 min</div>
+        <div class="stat-label">Reading time</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<script>
+  var textInput = document.getElementById('text-input');
+  var statWords = document.getElementById('stat-words');
+  var statChars = document.getElementById('stat-chars');
+  var statCharsNoSpace = document.getElementById('stat-chars-no-space');
+  var statSentences = document.getElementById('stat-sentences');
+  var statParagraphs = document.getElementById('stat-paragraphs');
+  var statReadingTime = document.getElementById('stat-reading-time');
+
+  var WORDS_PER_MINUTE = 200;
+
+  function countWords(text) {
+    var trimmed = text.trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).length;
+  }
+
+  function countSentences(text) {
+    var trimmed = text.trim();
+    if (!trimmed) return 0;
+    // Split on sentence-ending punctuation runs, filter out empty fragments
+    // (trailing punctuation, whitespace-only chunks).
+    var parts = trimmed.split(/[.!?]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    return parts.length;
+  }
+
+  function countParagraphs(text) {
+    var trimmed = text.trim();
+    if (!trimmed) return 0;
+    // Split on one-or-more blank lines; filter out empty fragments so
+    // extra blank lines / trailing newlines don't inflate the count.
+    var parts = trimmed.split(/\n\s*\n+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    return parts.length;
+  }
+
+  function formatReadingTime(words) {
+    if (words === 0) return '< 1 min';
+    var minutes = Math.round(words / WORDS_PER_MINUTE);
+    if (minutes < 1) return '< 1 min';
+    return minutes + ' min';
+  }
+
+  function update() {
+    var text = textInput.value;
+    var words = countWords(text);
+    statWords.textContent = words;
+    statChars.textContent = text.length;
+    statCharsNoSpace.textContent = text.replace(/\s/g, '').length;
+    statSentences.textContent = countSentences(text);
+    statParagraphs.textContent = countParagraphs(text);
+    statReadingTime.textContent = formatReadingTime(words);
+  }
+
+  textInput.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>

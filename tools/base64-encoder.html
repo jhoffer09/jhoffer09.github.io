@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base64 Encoder / Decoder — QuickToolbox</title>
+<meta name="description" content="Encode text to Base64 or decode Base64 back to text in your browser, with correct UTF-8 handling for emoji and accented characters.">
+<link rel="canonical" href="https://example.com/tools/base64-encoder.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Base64 Encoder / Decoder</h1>
+  <p class="tool-desc">Convert text to Base64 or decode Base64 back to text, right in your browser. Handles UTF-8 (emoji, accents) correctly.</p>
+
+  <div class="card">
+    <label for="plain-text">Plain text</label>
+    <textarea id="plain-text" placeholder="Type or paste text here...">Hello, world! 👋</textarea>
+    <button type="button" class="secondary" data-copy="plain-text">Copy</button>
+
+    <div class="row" style="margin-top: 4px;">
+      <div>
+        <button id="encode-btn" type="button">Encode &darr;</button>
+      </div>
+      <div>
+        <button id="decode-btn" type="button">Decode &uarr;</button>
+      </div>
+    </div>
+
+    <label for="base64-text">Base64</label>
+    <textarea id="base64-text" placeholder="Base64 text appears here..."></textarea>
+    <button type="button" class="secondary" data-copy="base64-text">Copy</button>
+
+    <div id="message" class="output" style="display:none;"></div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="copied-toast">Copied!</div>
+
+<script>
+(function () {
+  var plainEl = document.getElementById('plain-text');
+  var base64El = document.getElementById('base64-text');
+  var encodeBtn = document.getElementById('encode-btn');
+  var decodeBtn = document.getElementById('decode-btn');
+  var messageEl = document.getElementById('message');
+  var toast = document.getElementById('copied-toast');
+
+  function showMessage(msg, isError) {
+    messageEl.textContent = msg;
+    messageEl.style.display = 'block';
+    messageEl.style.color = isError ? '#ff6b6b' : '';
+  }
+
+  function clearMessage() {
+    messageEl.style.display = 'none';
+  }
+
+  // UTF-8 safe text -> Base64. Plain btoa(str) breaks on characters
+  // outside Latin1 (emoji, accents, etc.), so we go through the raw
+  // UTF-8 byte sequence first.
+  function utf8ToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  // UTF-8 safe Base64 -> text. Throws if the input isn't valid Base64
+  // or doesn't decode to valid UTF-8; callers should catch this.
+  function base64ToUtf8(b64) {
+    var cleaned = b64.replace(/\s+/g, '');
+    if (cleaned === '') return '';
+    var binary = atob(cleaned); // throws DOMException on invalid Base64
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes); // throws on invalid UTF-8
+  }
+
+  encodeBtn.addEventListener('click', function () {
+    try {
+      base64El.value = utf8ToBase64(plainEl.value);
+      clearMessage();
+    } catch (e) {
+      showMessage('Could not encode this text: ' + e.message, true);
+    }
+  });
+
+  decodeBtn.addEventListener('click', function () {
+    try {
+      plainEl.value = base64ToUtf8(base64El.value);
+      clearMessage();
+    } catch (e) {
+      showMessage('Invalid Base64 input: could not decode. Check for typos, missing padding ("="), or invalid characters.', true);
+    }
+  });
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () {
+      toast.classList.remove('show');
+    }, 1200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast);
+    } else {
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(textarea);
+      showToast();
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy'));
+      if (target) copyText(target.value);
+    });
+  });
+
+  // Populate the Base64 box on load so the page isn't empty.
+  try {
+    base64El.value = utf8ToBase64(plainEl.value);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

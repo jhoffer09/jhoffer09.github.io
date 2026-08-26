@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.com/</loc></url>
+  <url><loc>https://example.com/about.html</loc></url>
+  <url><loc>https://example.com/tools/qr-code-generator.html</loc></url>
+  <url><loc>https://example.com/tools/password-generator.html</loc></url>
+  <url><loc>https://example.com/tools/unit-converter.html</loc></url>
+  <url><loc>https://example.com/tools/json-formatter.html</loc></url>
+  <url><loc>https://example.com/tools/word-counter.html</loc></url>
+  <url><loc>https://example.com/tools/markdown-previewer.html</loc></url>
+  <url><loc>https://example.com/tools/color-tools.html</loc></url>
+  <url><loc>https://example.com/tools/base64-encoder.html</loc></url>
+  <url><loc>https://example.com/tools/case-converter.html</loc></url>
+  <url><loc>https://example.com/tools/lorem-ipsum-generator.html</loc></url>
+</urlset>

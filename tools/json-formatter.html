@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Formatter & Validator — QuickToolbox</title>
+<meta name="description" content="Format, minify, and validate JSON instantly in your browser with clear error messages — no upload, no sign-up.">
+<link rel="canonical" href="https://example.com/tools/json-formatter.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>JSON Formatter & Validator</h1>
+  <p class="tool-desc">Paste JSON below to pretty-print, minify, or validate it. Everything runs locally in your browser.</p>
+
+  <div class="card">
+    <label for="json-input">JSON input</label>
+    <textarea id="json-input" rows="14" spellcheck="false" placeholder='{"example": [1, 2, 3], "nested": {"ok": true}}'></textarea>
+
+    <div class="row">
+      <div>
+        <label for="indent-size">Indent size (pretty-print)</label>
+        <select id="indent-size">
+          <option value="2" selected>2 spaces</option>
+          <option value="4">4 spaces</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" id="format-btn">Format / Pretty-print</button>
+    <button type="button" id="minify-btn" class="secondary">Minify</button>
+    <button type="button" id="copy-btn" class="secondary">Copy</button>
+
+    <div id="status" class="output" style="display:none;"></div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="toast">Copied!</div>
+
+<script>
+  var input = document.getElementById('json-input');
+  var status = document.getElementById('status');
+  var indentSize = document.getElementById('indent-size');
+  var toast = document.getElementById('toast');
+
+  function showStatus(message, isError) {
+    status.style.display = 'block';
+    status.textContent = message;
+    status.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    status.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus() {
+    status.style.display = 'none';
+    status.textContent = '';
+  }
+
+  function parseOrReport() {
+    var text = input.value.trim();
+    if (!text) {
+      showStatus('Enter some JSON above to get started.', false);
+      return null;
+    }
+    try {
+      var parsed = JSON.parse(text);
+      clearStatus();
+      return parsed;
+    } catch (err) {
+      // JSON.parse's SyntaxError message already includes position info
+      // (e.g. "Unexpected token } in JSON at position 42") in most browsers.
+      showStatus('Invalid JSON: ' + err.message, true);
+      return undefined; // undefined = parse failed, distinct from null = empty input
+    }
+  }
+
+  document.getElementById('format-btn').addEventListener('click', function () {
+    var parsed = parseOrReport();
+    if (parsed === undefined || parsed === null) return;
+    var spaces = parseInt(indentSize.value, 10) || 2;
+    input.value = JSON.stringify(parsed, null, spaces);
+    showStatus('Valid JSON — formatted with ' + spaces + '-space indent.', false);
+  });
+
+  document.getElementById('minify-btn').addEventListener('click', function () {
+    var parsed = parseOrReport();
+    if (parsed === undefined || parsed === null) return;
+    input.value = JSON.stringify(parsed);
+    showStatus('Valid JSON — minified.', false);
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    if (!input.value) return;
+    navigator.clipboard.writeText(input.value).then(function () {
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 1200);
+    });
+  });
+
+  // Live validation as the user types (debounced).
+  var debounceTimer = null;
+  input.addEventListener('input', function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function () {
+      if (!input.value.trim()) {
+        clearStatus();
+        return;
+      }
+      try {
+        JSON.parse(input.value);
+        showStatus('Valid JSON.', false);
+      } catch (err) {
+        showStatus('Invalid JSON: ' + err.message, true);
+      }
+    }, 300);
+  });
+</script>
+</body>
+</html>

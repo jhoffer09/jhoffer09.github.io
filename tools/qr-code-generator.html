@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code Generator — QuickToolbox</title>
+<meta name="description" content="Generate a downloadable QR code from any text or URL, right in your browser — no upload, no sign-up.">
+<link rel="canonical" href="https://example.com/tools/qr-code-generator.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>QR Code Generator</h1>
+  <p class="tool-desc">Turn any text or URL into a downloadable QR code. Nothing leaves your browser.</p>
+
+  <div class="card">
+    <label for="qr-text">Text or URL</label>
+    <textarea id="qr-text" placeholder="Type or paste text or a URL...">https://example.com</textarea>
+
+    <div class="row">
+      <div>
+        <label for="qr-size">Size</label>
+        <select id="qr-size">
+          <option value="200">200 x 200</option>
+          <option value="300" selected>300 x 300</option>
+          <option value="400">400 x 400</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="qr-message" class="output" style="display:none;"></div>
+
+    <div id="qr-canvas-wrap" style="margin-top:16px; text-align:center;">
+      <canvas id="qr-canvas"></canvas>
+    </div>
+
+    <button id="qr-download" type="button">Download PNG</button>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+(function () {
+  var textEl = document.getElementById('qr-text');
+  var sizeEl = document.getElementById('qr-size');
+  var canvas = document.getElementById('qr-canvas');
+  var canvasWrap = document.getElementById('qr-canvas-wrap');
+  var messageEl = document.getElementById('qr-message');
+  var downloadBtn = document.getElementById('qr-download');
+
+  var debounceTimer = null;
+
+  function showMessage(msg) {
+    messageEl.textContent = msg;
+    messageEl.style.display = 'block';
+    canvasWrap.style.display = 'none';
+    downloadBtn.disabled = true;
+  }
+
+  function clearMessage() {
+    messageEl.style.display = 'none';
+    canvasWrap.style.display = 'block';
+    downloadBtn.disabled = false;
+  }
+
+  function generate() {
+    var text = textEl.value.trim();
+    var size = parseInt(sizeEl.value, 10) || 300;
+
+    if (!text) {
+      showMessage('Enter some text or a URL above to generate a QR code.');
+      return;
+    }
+
+    if (typeof QRCode === 'undefined') {
+      showMessage('QR code library failed to load. Check your connection and reload the page.');
+      return;
+    }
+
+    QRCode.toCanvas(canvas, text, { width: size, margin: 2 }, function (error) {
+      if (error) {
+        showMessage('Could not generate a QR code for this input: ' + error.message);
+        return;
+      }
+      clearMessage();
+    });
+  }
+
+  function debouncedGenerate() {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(generate, 250);
+  }
+
+  textEl.addEventListener('input', debouncedGenerate);
+  sizeEl.addEventListener('change', generate);
+
+  downloadBtn.addEventListener('click', function () {
+    var text = textEl.value.trim();
+    if (!text) return;
+    var link = document.createElement('a');
+    link.download = 'qrcode.png';
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  generate();
+})();
+</script>
+</body>
+</html>

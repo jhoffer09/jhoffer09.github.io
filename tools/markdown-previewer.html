@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown Previewer — QuickToolbox</title>
+<meta name="description" content="Write Markdown and see a live, sanitized HTML preview side by side — free, instant, and runs entirely in your browser.">
+<link rel="canonical" href="https://example.com/tools/markdown-previewer.html">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .split {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .split > div {
+    flex: 1 1 320px;
+    min-width: 280px;
+  }
+  #markdown-input {
+    min-height: 420px;
+    height: 100%;
+  }
+  #preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    min-height: 420px;
+    overflow-wrap: break-word;
+  }
+  #preview h1, #preview h2, #preview h3 { margin-top: 0.6em; margin-bottom: 0.3em; }
+  #preview p { margin: 0.6em 0; }
+  #preview code {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  #preview pre {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  #preview pre code {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  #preview blockquote {
+    border-left: 3px solid var(--border);
+    margin: 0.6em 0;
+    padding: 2px 12px;
+    color: var(--text-dim);
+  }
+  #preview a { color: var(--accent); }
+  #preview img { max-width: 100%; }
+  #preview table { border-collapse: collapse; width: 100%; }
+  #preview th, #preview td { border: 1px solid var(--border); padding: 6px 10px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Markdown Previewer</h1>
+  <p class="tool-desc">Write Markdown on the left and see a live-rendered preview on the right. Rendered output is sanitized in your browser before display.</p>
+
+  <div class="card">
+    <div class="split">
+      <div>
+        <label for="markdown-input">Markdown</label>
+        <textarea id="markdown-input" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label for="preview">Preview</label>
+        <div id="preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+<script>
+  var input = document.getElementById('markdown-input');
+  var preview = document.getElementById('preview');
+
+  var EXAMPLE = [
+    '# Welcome to the Markdown Previewer',
+    '',
+    'Type **Markdown** on the left and see it rendered on the right, live.',
+    '',
+    '## Features',
+    '',
+    '- Split view that stacks on narrow screens',
+    '- Live rendering as you type',
+    '- Output is sanitized before it hits the page',
+    '',
+    'Check out [QuickToolbox](/) for more free browser tools.'
+  ].join('\n');
+
+  function render() {
+    var raw = typeof marked.parse === 'function' ? marked.parse(input.value) : marked(input.value);
+    var clean = DOMPurify.sanitize(raw);
+    preview.innerHTML = clean;
+  }
+
+  input.addEventListener('input', render);
+  input.value = EXAMPLE;
+  render();
+</script>
+</body>
+</html>

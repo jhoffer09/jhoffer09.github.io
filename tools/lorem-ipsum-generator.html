@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lorem Ipsum Generator — QuickToolbox</title>
+<meta name="description" content="Generate classic Lorem Ipsum placeholder text by words, sentences, or paragraphs, right in your browser.">
+<link rel="canonical" href="https://example.com/tools/lorem-ipsum-generator.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Lorem Ipsum Generator</h1>
+  <p class="tool-desc">Generate classic placeholder text by words, sentences, or paragraphs.</p>
+
+  <div class="card">
+    <label>Unit</label>
+    <div class="row">
+      <div><label><input type="radio" name="unit" value="words"> Words</label></div>
+      <div><label><input type="radio" name="unit" value="sentences"> Sentences</label></div>
+      <div><label><input type="radio" name="unit" value="paragraphs" checked> Paragraphs</label></div>
+    </div>
+
+    <label for="count-input">Count</label>
+    <input type="number" id="count-input" value="3" min="1" max="50" step="1">
+
+    <button id="generate-btn" type="button">Generate</button>
+
+    <label for="output-text">Result</label>
+    <div id="output-text" class="output"></div>
+    <button id="copy-btn" type="button" class="secondary">Copy</button>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="copied-toast">Copied!</div>
+
+<script>
+(function () {
+  var unitRadios = document.querySelectorAll('input[name="unit"]');
+  var countInput = document.getElementById('count-input');
+  var generateBtn = document.getElementById('generate-btn');
+  var outputEl = document.getElementById('output-text');
+  var copyBtn = document.getElementById('copy-btn');
+  var toast = document.getElementById('copied-toast');
+
+  // Classic Lorem Ipsum word bank.
+  var WORDS = ('lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod ' +
+    'tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis ' +
+    'nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis ' +
+    'aute irure in reprehenderit voluptate velit esse cillum eu fugiat nulla pariatur ' +
+    'excepteur sint occaecat cupidatat non proident sunt culpa qui officia deserunt ' +
+    'mollit anim id est laborum').split(' ');
+
+  var OPENING_SENTENCE = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
+  var OPENING_WORDS = ['Lorem', 'ipsum', 'dolor', 'sit', 'amet'];
+
+  var LIMITS = {
+    words: { min: 1, max: 200, def: 50 },
+    sentences: { min: 1, max: 100, def: 5 },
+    paragraphs: { min: 1, max: 50, def: 3 }
+  };
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function randomWord() {
+    return WORDS[randomInt(0, WORDS.length - 1)];
+  }
+
+  function buildSentence(forceOpening) {
+    if (forceOpening) return OPENING_SENTENCE;
+
+    var len = randomInt(6, 16);
+    var words = [];
+    for (var i = 0; i < len; i++) words.push(randomWord());
+
+    if (len > 5) {
+      var commaPos = randomInt(2, len - 3);
+      words[commaPos] += ',';
+    }
+
+    var sentence = words.join(' ');
+    return sentence.charAt(0).toUpperCase() + sentence.slice(1) + '.';
+  }
+
+  function buildParagraph(forceOpening) {
+    var count = randomInt(4, 8);
+    var sentences = [];
+    for (var i = 0; i < count; i++) {
+      sentences.push(buildSentence(forceOpening && i === 0));
+    }
+    return sentences.join(' ');
+  }
+
+  function buildWords(count, forceOpening) {
+    var words = [];
+    if (forceOpening) {
+      for (var i = 0; i < Math.min(count, OPENING_WORDS.length); i++) {
+        words.push(OPENING_WORDS[i]);
+      }
+    }
+    while (words.length < count) words.push(randomWord());
+    words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+    return words.join(' ');
+  }
+
+  function getUnit() {
+    for (var i = 0; i < unitRadios.length; i++) {
+      if (unitRadios[i].checked) return unitRadios[i].value;
+    }
+    return 'paragraphs';
+  }
+
+  function clampCount(unit) {
+    var limits = LIMITS[unit];
+    var value = parseInt(countInput.value, 10);
+    if (isNaN(value)) value = limits.def;
+    if (value < limits.min) value = limits.min;
+    if (value > limits.max) value = limits.max;
+    return value;
+  }
+
+  function updateCountBounds() {
+    var unit = getUnit();
+    var limits = LIMITS[unit];
+    countInput.min = limits.min;
+    countInput.max = limits.max;
+    var value = parseInt(countInput.value, 10);
+    if (isNaN(value) || value < limits.min || value > limits.max) {
+      countInput.value = limits.def;
+    }
+  }
+
+  function generate() {
+    var unit = getUnit();
+    var count = clampCount(unit);
+    countInput.value = count;
+
+    var result;
+    if (unit === 'words') {
+      result = buildWords(count, true);
+    } else if (unit === 'sentences') {
+      var sentences = [];
+      for (var i = 0; i < count; i++) sentences.push(buildSentence(i === 0));
+      result = sentences.join(' ');
+    } else {
+      var paragraphs = [];
+      for (var j = 0; j < count; j++) paragraphs.push(buildParagraph(j === 0));
+      result = paragraphs.join('\n\n');
+    }
+
+    outputEl.textContent = result;
+  }
+
+  Array.prototype.forEach.call(unitRadios, function (radio) {
+    radio.addEventListener('change', updateCountBounds);
+  });
+
+  generateBtn.addEventListener('click', generate);
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () {
+      toast.classList.remove('show');
+    }, 1200);
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.textContent;
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast);
+    } else {
+      var textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(textarea);
+      showToast();
+    }
+  });
+
+  generate();
+})();
+</script>
+</body>
+</html>
