@@ -32,7 +32,7 @@ var PRECACHE_URLS = [
   '/tools/hash-generator.html',
   '/tools/csv-to-json-converter.html',
   // Pinned CDN scripts used by individual tools — cached so those tools work offline too.
-  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode.js',
   'https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js',
   'https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js'
 ];
