@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a UUID, and why version 4 specifically?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A UUID (universally unique identifier) is a 128-bit value used to identify something — a database row, a session, a file — without needing a central authority to hand out IDs. Version 4 UUIDs are generated from random bits (rather than, say, a timestamp or a hash of data), which is the most common variant for general-purpose unique IDs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How random are these, really?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They're generated with crypto.getRandomValues (or crypto.randomUUID() where available), your browser's cryptographically secure random number source — not Math.random(), which isn't designed to be unpredictable. With 122 random bits, collisions are astronomically unlikely."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can two generated UUIDs ever collide?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In theory, yes — but the probability is negligible even at massive scale. You'd need to generate billions of UUIDs before the odds of a single collision became meaningfully non-zero."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is anything sent to a server to generate these?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Generation happens entirely in your browser."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -61,6 +104,32 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the UUID Generator</h2>
+    <ol>
+      <li>Choose how many UUIDs you want (1–100).</li>
+      <li>Set the case (uppercase or lowercase hex) and whether to include hyphens.</li>
+      <li>Click <strong>Generate</strong>. Each UUID appears on its own line in the output box.</li>
+      <li>Use <strong>Copy all</strong> to grab the full list at once.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What is a UUID, and why version 4 specifically?</h3>
+    <p>A UUID (universally unique identifier) is a 128-bit value used to identify something — a database row, a session, a file — without needing a central authority to hand out IDs. Version 4 UUIDs are generated from random bits (rather than, say, a timestamp or a hash of data), which is the most common variant for general-purpose unique IDs.</p>
+
+    <h3>How random are these, really?</h3>
+    <p>They're generated with <code>crypto.getRandomValues</code> (or <code>crypto.randomUUID()</code> where available), your browser's cryptographically secure random number source — not <code>Math.random()</code>, which isn't designed to be unpredictable. With 122 random bits, collisions are astronomically unlikely.</p>
+
+    <h3>Can two generated UUIDs ever collide?</h3>
+    <p>In theory, yes — but the probability is negligible even at massive scale. You'd need to generate billions of UUIDs before the odds of a single collision became meaningfully non-zero.</p>
+
+    <h3>Is anything sent to a server to generate these?</h3>
+    <p>No. Generation happens entirely in your browser.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -193,6 +262,15 @@
 
   generate();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

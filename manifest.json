@@ -1,0 +1,18 @@
+{
+  "name": "QuickToolbox — Free Online Tools",
+  "short_name": "QuickToolbox",
+  "description": "Free, no-sign-up, browser-only utilities. Everything runs locally — nothing is uploaded.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

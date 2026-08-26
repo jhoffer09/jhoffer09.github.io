@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Base64 and why does it exist?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Base64 is a way of writing arbitrary binary data using only 64 printable ASCII characters. It takes three bytes at a time and re-expresses them as four characters, which makes the output about 33% larger than the input. It exists because many older or text-only channels — email bodies, URLs, JSON and XML documents, HTTP headers, source code files — cannot carry raw bytes safely, so the data is re-encoded into characters those channels are guaranteed to pass through unchanged."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Base64 a form of encryption?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Base64 is encoding, not encryption, and it provides no security whatsoever. There is no key and no secret: anyone who sees the string can decode it in seconds with a tool like this one. Never use Base64 to hide passwords, API keys, tokens, or personal data — if something needs to be protected, it needs real encryption, and if it needs to be verified, it needs a signature or a hash."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does UTF-8 handling matter?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Base64 operates on bytes, but text has to be turned into bytes first, and the choice of encoding decides which bytes those are. The browser's built-in btoa() function assumes every character fits in a single byte, so it throws an error on emoji, accented letters, and any non-Latin script. This tool converts your text to UTF-8 bytes before encoding and decodes strictly back to UTF-8 afterwards, so café, 日本語, and 👋 survive a round trip intact."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where will I actually run into Base64?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Common places include data: URIs that embed a small image or font directly in HTML or CSS, HTTP Basic authentication headers, email attachments encoded per MIME, and the header and payload segments of a JSON Web Token. JWTs are a good illustration of the previous point: their contents are Base64url-encoded, which means readable to anyone, and it is the cryptographic signature — not the encoding — that makes them trustworthy."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -190,6 +233,15 @@
     base64El.value = utf8ToBase64(plainEl.value);
   } catch (e) {}
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

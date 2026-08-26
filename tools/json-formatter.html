@@ -17,6 +17,57 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does minifying do, and when would I want it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Minifying removes all whitespace between tokens, so { \"a\": 1 } becomes {\"a\":1}. The data is unchanged — only the formatting is — but the payload gets smaller, which is worth it for API responses, config shipped to a browser, and anything stored at volume. Pretty-print when a human has to read it; minify when a machine does."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What usually makes JSON invalid?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The three common culprits are trailing commas after the last item in an object or array, single quotes instead of double quotes, and unquoted keys. Other frequent causes are comments (JSON has none), the bare values NaN and Infinity, and an unescaped newline or quote inside a string. Every key and every string value must be wrapped in double quotes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is JSON different from a JavaScript object literal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "JSON is a strict text format that happens to resemble JavaScript syntax; a JS object literal is code. JavaScript lets you write unquoted keys, single quotes, trailing commas, comments, functions, and undefined, none of which are legal JSON. So valid JSON will parse as JavaScript, but plenty of valid JavaScript objects are not valid JSON."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my JSON uploaded to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Parsing, formatting, and validation all run in your browser using the built-in JSON.parse and JSON.stringify. Nothing is transmitted or stored, which means you can safely paste in data containing internal identifiers or credentials without it leaving your machine."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does formatting change my data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Only in ways JSON considers equivalent. The text is parsed and re-serialised, so whitespace is normalised, escape sequences may be rewritten in a canonical form, and numbers are re-emitted from their parsed value — 1.0 comes back as 1. Key order within objects is preserved. Very large integers beyond JavaScript's safe range can lose precision, so avoid round-tripping data that relies on them."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -113,36 +164,39 @@
     status.textContent = '';
   }
 
+  // Returns { ok: true, value: <parsed> } on success. The result is wrapped
+  // because any parsed value — including null, false, 0 and "" — is a valid
+  // top-level document, so the value itself cannot double as a failure signal.
   function parseOrReport() {
     var text = input.value.trim();
     if (!text) {
       showStatus('Enter some JSON above to get started.', false);
-      return null;
+      return { ok: false };
     }
     try {
       var parsed = JSON.parse(text);
       clearStatus();
-      return parsed;
+      return { ok: true, value: parsed };
     } catch (err) {
       // JSON.parse's SyntaxError message already includes position info
       // (e.g. "Unexpected token } in JSON at position 42") in most browsers.
       showStatus('Invalid JSON: ' + err.message, true);
-      return undefined; // undefined = parse failed, distinct from null = empty input
+      return { ok: false };
     }
   }
 
   document.getElementById('format-btn').addEventListener('click', function () {
-    var parsed = parseOrReport();
-    if (parsed === undefined || parsed === null) return;
+    var result = parseOrReport();
+    if (!result.ok) return;
     var spaces = parseInt(indentSize.value, 10) || 2;
-    input.value = JSON.stringify(parsed, null, spaces);
+    input.value = JSON.stringify(result.value, null, spaces);
     showStatus('Valid JSON — formatted with ' + spaces + '-space indent.', false);
   });
 
   document.getElementById('minify-btn').addEventListener('click', function () {
-    var parsed = parseOrReport();
-    if (parsed === undefined || parsed === null) return;
-    input.value = JSON.stringify(parsed);
+    var result = parseOrReport();
+    if (!result.ok) return;
+    input.value = JSON.stringify(result.value);
     showStatus('Valid JSON — minified.', false);
   });
 
@@ -171,6 +225,15 @@
       }
     }, 300);
   });
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

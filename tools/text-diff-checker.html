@@ -17,6 +17,9 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
 <style>
   .diff-panes { display: flex; gap: 14px; flex-wrap: wrap; }
   .diff-panes > div { flex: 1; min-width: 260px; }
@@ -51,6 +54,46 @@
   .diff-line.removed .diff-marker { color: rgba(255, 138, 138, 0.95); }
   .diff-summary { margin-top: 16px; color: var(--text-dim); font-size: 0.9rem; }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does this compare word-by-word or line-by-line?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Line-by-line. A single character change inside a long line will show that whole line as removed and its replacement as added, rather than highlighting just the changed word. This is the same approach used by diff and most version control tools."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why did reordering two lines show them both as removed and added?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The underlying algorithm finds the longest common subsequence of lines that didn't move; a pure reorder with no other change is a valid, if slightly larger, diff — the lines that changed position are the parts that don't match up in the same relative order."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a size limit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Very large inputs are capped to keep the comparison from freezing your browser tab. For typical code or document diffs — up to a few thousand lines — this shouldn't be a practical limit."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my text uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The comparison runs entirely in your browser; neither text box is sent anywhere."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -90,6 +133,32 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Text Diff Checker</h2>
+    <ol>
+      <li>Paste your original text into the first box and the changed version into the second.</li>
+      <li>Click <strong>Compare</strong>. Lines are matched up using a line-by-line comparison, not a character-by-character one.</li>
+      <li>Removed lines are shown with a <code>-</code> prefix and a red tint; added lines with a <code>+</code> prefix and a green tint; unchanged lines are shown plainly for context.</li>
+      <li>Identical inputs report "No differences" rather than an empty, ambiguous result.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>Does this compare word-by-word or line-by-line?</h3>
+    <p>Line-by-line. A single character change inside a long line will show that whole line as removed and its replacement as added, rather than highlighting just the changed word. This is the same approach used by <code>diff</code> and most version control tools.</p>
+
+    <h3>Why did reordering two lines show them both as removed and added?</h3>
+    <p>The underlying algorithm finds the longest common subsequence of lines that didn't move; a pure reorder with no other change is a valid, if slightly larger, diff — the lines that changed position are the parts that don't match up in the same relative order.</p>
+
+    <h3>Is there a size limit?</h3>
+    <p>Very large inputs are capped to keep the comparison from freezing your browser tab. For typical code or document diffs — up to a few thousand lines — this shouldn't be a practical limit.</p>
+
+    <h3>Is my text uploaded anywhere?</h3>
+    <p>No. The comparison runs entirely in your browser; neither text box is sent anywhere.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -292,6 +361,15 @@
       setTimeout(function () { toast.classList.remove('show'); }, 1200);
     });
   });
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

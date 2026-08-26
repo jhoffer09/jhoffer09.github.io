@@ -17,6 +17,9 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
 <style>
   .split {
     display: flex;
@@ -72,6 +75,46 @@
   #preview table { border-collapse: collapse; width: 100%; }
   #preview th, #preview td { border: 1px solid var(--border); padding: 6px 10px; }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Markdown?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Markdown is a plain-text formatting syntax created by John Gruber in 2004. You write ordinary text with a few punctuation conventions — asterisks for emphasis, hashes for headings, hyphens for lists — and a converter turns it into HTML. It stays readable as raw text, which is why it is the default format for README files, GitHub and GitLab comments, static site generators, and many note apps."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which Markdown syntax does this previewer support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Rendering is handled by the marked library, which follows the CommonMark specification plus GitHub Flavored Markdown extensions. That means headings, emphasis, ordered and unordered lists, blockquotes, links, images, inline code, fenced code blocks, horizontal rules, and pipe tables all work. Flavour-specific extras from other platforms, such as Obsidian wiki-links or footnote plugins, are not part of that spec and will pass through as plain text."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my text uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Everything happens in your browser using JavaScript loaded with the page — nothing you type is sent to a server, stored, or logged. You can confirm this by opening your browser's network tab while typing, or by loading the page and then going offline; the previewer keeps working."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is the rendered HTML sanitized?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Markdown allows raw HTML inline, so a pasted snippet could otherwise contain a <script> tag or an event handler attribute that runs in your browser. Before the preview is inserted into the page, the HTML is passed through DOMPurify, a well-established sanitizer that strips scripts, event handlers, and other unsafe constructs while leaving normal formatting intact. The practical effect is that pasting Markdown from an untrusted source cannot execute code on this page."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -166,6 +209,15 @@
   input.addEventListener('input', render);
   input.value = EXAMPLE;
   render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

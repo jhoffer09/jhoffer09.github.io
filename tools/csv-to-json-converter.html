@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does this handle commas and quotes inside fields correctly?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. A field containing a comma, quote, or newline should be wrapped in double quotes in the CSV, with any literal quote inside it doubled (\"\"). The parser follows this standard CSV convention rather than naively splitting on commas, so quoted commas won't split a field."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if a row has the wrong number of columns?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The converter reports it as an error, naming the row, instead of silently padding or truncating the row. Malformed data is more useful to catch than to guess at."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my JSON objects don't all have the same keys?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Converting JSON to CSV, the header row is the union of every key seen across all objects. A row missing a given key just gets an empty cell in that column."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my data uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Parsing and conversion both happen entirely in your browser with plain JavaScript — nothing you paste is sent to a server."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -69,6 +112,33 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the CSV ⇄ JSON Converter</h2>
+    <ol>
+      <li>Choose a direction: <strong>CSV to JSON</strong> or <strong>JSON to CSV</strong>.</li>
+      <li>For CSV to JSON, paste CSV with a header row on the first line — those headers become the keys of each resulting JSON object.</li>
+      <li>For JSON to CSV, paste a JSON array of flat objects. The header row is built from the union of every key across all objects.</li>
+      <li>Click <strong>Convert</strong>. Errors — like a row with the wrong number of fields, or JSON that isn't an array — are reported with enough detail to find the problem.</li>
+      <li>Use <strong>Copy result</strong> to grab the output, or feed it straight back in with "Use result as input" to convert the other direction.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>Does this handle commas and quotes inside fields correctly?</h3>
+    <p>Yes. A field containing a comma, quote, or newline should be wrapped in double quotes in the CSV, with any literal quote inside it doubled (<code>""</code>). The parser follows this standard CSV convention rather than naively splitting on commas, so quoted commas won't split a field.</p>
+
+    <h3>What happens if a row has the wrong number of columns?</h3>
+    <p>The converter reports it as an error, naming the row, instead of silently padding or truncating the row. Malformed data is more useful to catch than to guess at.</p>
+
+    <h3>What if my JSON objects don't all have the same keys?</h3>
+    <p>Converting JSON to CSV, the header row is the union of every key seen across all objects. A row missing a given key just gets an empty cell in that column.</p>
+
+    <h3>Is my data uploaded anywhere?</h3>
+    <p>No. Parsing and conversion both happen entirely in your browser with plain JavaScript — nothing you paste is sent to a server.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -393,6 +463,15 @@
 
   applyDirection();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

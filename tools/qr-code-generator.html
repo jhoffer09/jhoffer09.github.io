@@ -17,6 +17,57 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What kinds of data can a QR code hold?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A QR code stores a string of characters, so anything expressible as text will fit: URLs, plain notes, phone numbers, coordinates, serial numbers. Scanner apps then decide how to act on that string — most detect a URL and offer to open it, while other text is simply displayed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can this tool make WiFi, vCard, or email QR codes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not as presets. This generator encodes exactly the text you enter, with no special formatting applied. You can still produce those codes by typing the format string yourself — for example WIFI:T:WPA;S:NetworkName;P:password;; for WiFi credentials, or mailto:you@example.com for an email link."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much text can I put in one code?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The QR standard tops out around 4,000 characters, but capacity is not the useful limit. More data means more and smaller modules, which makes the code harder for a camera to read — especially in print or at a distance. Keep the payload short; for long content, encode a link to it instead."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does my text get sent to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The QR code is drawn in your browser using an open-source JavaScript library, and the text you enter never leaves your device. The page does download that library file from a public CDN when it loads, but that request carries none of your input, and the tool works the same whether the content is a public URL or something private."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is error correction, and why does it matter?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "QR codes carry redundant data so they still scan when part of the image is dirty, damaged, or covered by a logo. Higher error-correction levels tolerate more damage but consume capacity, so the same text produces a denser code. This tool uses the library's default level, which is a reasonable middle ground for screen and everyday print use."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -194,6 +245,15 @@
 
   generate();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

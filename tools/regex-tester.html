@@ -17,6 +17,9 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
 <style>
   .flag-row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
   .flag-row label {
@@ -75,6 +78,46 @@
   .match-item ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-dim); }
   .match-item li { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which regex flavor does this use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your browser's native JavaScript regex engine — the same one that powers String.prototype.match and RegExp in any JS environment. Syntax is very close to PCRE/Perl-style regex, with a few JavaScript-specific differences around lookbehind support and Unicode handling."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why didn't the g flag change anything?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Without g, only the first match in the string is found. If you expect multiple matches and only see one highlighted, check that the g flag is enabled."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it safe to test regex on text I pasted from an untrusted source?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — the tool escapes the test string before inserting it into the page, so pasted HTML or script tags in your test text are shown as literal text, not executed. That protection applies regardless of what pattern you're testing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is a match taking a long time or freezing the page?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Certain regex patterns (particularly ones with nested repetition like (a+)+b) can cause catastrophic backtracking against specific inputs, which is a property of the pattern itself, not this tool. If a pattern seems to hang, simplify it or test a shorter input first."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -118,6 +161,33 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Regex Tester</h2>
+    <ol>
+      <li>Type a regular expression pattern into the pattern field (without the surrounding slashes).</li>
+      <li>Toggle flags as needed: <code>g</code> (global — find all matches, not just the first), <code>i</code> (case-insensitive), <code>m</code> (multiline, changes how <code>^</code>/<code>$</code> behave), <code>s</code> (dot matches newline too).</li>
+      <li>Paste or type your test string below. Matches are highlighted live as you edit either field.</li>
+      <li>Check the match list underneath for each match's position and any capture groups.</li>
+      <li>An invalid pattern (like an unbalanced parenthesis) shows a clear error instead of silently matching nothing.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>Which regex flavor does this use?</h3>
+    <p>Your browser's native JavaScript regex engine — the same one that powers <code>String.prototype.match</code> and <code>RegExp</code> in any JS environment. Syntax is very close to PCRE/Perl-style regex, with a few JavaScript-specific differences around lookbehind support and Unicode handling.</p>
+
+    <h3>Why didn't the <code>g</code> flag change anything?</h3>
+    <p>Without <code>g</code>, only the first match in the string is found. If you expect multiple matches and only see one highlighted, check that the <code>g</code> flag is enabled.</p>
+
+    <h3>Is it safe to test regex on text I pasted from an untrusted source?</h3>
+    <p>Yes — the tool escapes the test string before inserting it into the page, so pasted HTML or script tags in your test text are shown as literal text, not executed. That protection applies regardless of what pattern you're testing.</p>
+
+    <h3>Why is a match taking a long time or freezing the page?</h3>
+    <p>Certain regex patterns (particularly ones with nested repetition like <code>(a+)+b</code>) can cause catastrophic backtracking against specific inputs, which is a property of the pattern itself, not this tool. If a pattern seems to hang, simplify it or test a shorter input first.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -331,6 +401,15 @@
   });
 
   matchesLabel.style.display = 'none';
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

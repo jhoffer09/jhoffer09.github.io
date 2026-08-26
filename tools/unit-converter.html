@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How precise are the results?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Conversions are done in double-precision floating point and the answer is rounded to six decimal places before display. For everyday length, weight, and temperature work that is well beyond what you need. If you are doing scientific or engineering work with tight tolerances, treat the displayed value as a convenience and carry full precision through your own calculation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does temperature need its own formula?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Length and weight units are pure ratios: one metre is always 3.28084 feet, and zero is zero on both scales. Temperature scales have different zero points, so converting requires an offset as well as a factor — Celsius to Fahrenheit is °C × 9/5 + 32, and Celsius to Kelvin is °C + 273.15. Multiplying by a single number would give the wrong answer everywhere except by coincidence."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are these imperial or US customary units?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The inch, foot, yard, and mile are identical in both systems under the 1959 international agreement, so those conversions are unambiguous. Ounces and pounds here are avoirdupois — the ordinary units used for body weight and groceries — not troy ounces, which are heavier and used for precious metals."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does a converted value sometimes end in a long run of digits?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Many conversions are not exact in binary floating point, so a value that should be a round number can come back as something like 0.9999999999. The six-decimal rounding cleans up nearly all of these cases. If a result still looks slightly off in the final digit, that is the rounding, not an error in the conversion factor."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -217,6 +260,15 @@
   populateUnits(categoryEl.value);
   convert();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why isn't MD5 offered?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MD5 isn't part of the Web Crypto API that browsers expose to JavaScript, so this tool can't compute it natively without shipping a separate cryptography library. MD5 is also considered broken for security purposes (collisions are practical to generate), so SHA-256 or better is the better choice for anything that matters."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is SHA-1 safe to use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not for security purposes. SHA-1 is included here because it's still encountered in older systems and Git's object hashing, but practical collision attacks exist. Use SHA-256 or SHA-512 for anything security-sensitive, like verifying file integrity or storing a hash of secret data."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use this to hash passwords for storage?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. These are general-purpose cryptographic hash functions, not password-hashing functions. Storing passwords needs a slow, salted algorithm designed for that purpose (like bcrypt, scrypt, or Argon2), which intentionally resists the fast brute-forcing that a plain SHA hash doesn't protect against."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my text sent anywhere to compute the hash?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. `crypto.subtle.digest` runs entirely inside your browser; nothing you type leaves your device."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -63,6 +106,32 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Hash Generator</h2>
+    <ol>
+      <li>Type or paste the text you want to hash into the input box.</li>
+      <li>SHA-1, SHA-256, SHA-384, and SHA-512 hashes are computed automatically as you type, using your browser's built-in cryptography (the Web Crypto API).</li>
+      <li>Click <strong>Copy</strong> next to any hash to copy just that one to your clipboard.</li>
+      <li>An empty input has a well-defined hash too (every algorithm here has a fixed, published output for the empty string) — that's expected, not an error.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>Why isn't MD5 offered?</h3>
+    <p>MD5 isn't part of the Web Crypto API that browsers expose to JavaScript, so this tool can't compute it natively without shipping a separate cryptography library. MD5 is also considered broken for security purposes (collisions are practical to generate), so SHA-256 or better is the better choice for anything that matters.</p>
+
+    <h3>Is SHA-1 safe to use?</h3>
+    <p>Not for security purposes. SHA-1 is included here because it's still encountered in older systems and Git's object hashing, but practical collision attacks exist. Use SHA-256 or SHA-512 for anything security-sensitive, like verifying file integrity or storing a hash of secret data.</p>
+
+    <h3>Can I use this to hash passwords for storage?</h3>
+    <p>No. These are general-purpose cryptographic hash functions, not password-hashing functions. Storing passwords needs a slow, salted algorithm designed for that purpose (like bcrypt, scrypt, or Argon2), which intentionally resists the fast brute-forcing that a plain SHA hash doesn't protect against.</p>
+
+    <h3>Is my text sent anywhere to compute the hash?</h3>
+    <p>No. `crypto.subtle.digest` runs entirely inside your browser; nothing you type leaves your device.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -229,6 +298,15 @@
   updateVisibility();
   computeAll();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

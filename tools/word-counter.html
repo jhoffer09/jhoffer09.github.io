@@ -17,6 +17,9 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
 <style>
   .stats-grid {
     display: grid;
@@ -42,6 +45,46 @@
     margin-top: 4px;
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is a word counted?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The text is trimmed and then split on runs of whitespace, so each unbroken chunk of characters counts as one word. That means a hyphenated compound like \"well-known\" counts as one, and an em dash with spaces around it counts as its own word. Other tools tokenise differently, so a small difference against a word processor's figure is normal."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is reading time estimated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It divides the word count by 200 words per minute and rounds to the nearest minute, showing \"< 1 min\" for anything under about 100 words. Two hundred words per minute is a common average for silent reading of general prose. Dense technical writing reads slower and light copy reads faster, so treat the number as a ballpark rather than a measurement."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why are the sentence and paragraph counts sometimes off?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both are heuristics working on punctuation and whitespace rather than grammar. Sentences are counted by splitting on runs of ., !, and ?, so abbreviations like \"Dr.\" or \"e.g.\" inflate the count, and paragraphs are counted by splitting on blank lines, so a list of single-line items reads as one paragraph. They are reliable for ordinary prose and approximate everywhere else."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my text uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. All counting happens in your browser as you type, and the text is never sent over the network or stored. Closing or reloading the page discards it entirely, which also means there is no draft to recover afterwards."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -180,6 +223,15 @@
 
   textInput.addEventListener('input', update);
   update();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

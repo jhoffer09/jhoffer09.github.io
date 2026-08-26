@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between camelCase, PascalCase, snake_case, and kebab-case?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "All four join words without spaces; they differ in how they mark the boundaries. camelCase lowercases the first word and capitalizes each one after it (userAccountId). PascalCase, sometimes called UpperCamelCase, capitalizes every word including the first (UserAccountId). snake_case lowercases everything and joins with underscores (user_account_id), while kebab-case does the same with hyphens (user-account-id)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which case should I use where?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Conventions vary by language and context, but the common ones are: camelCase for variables, function names, and JSON keys in JavaScript, Java, and C#; PascalCase for class names, types, and React components across most of those languages; snake_case for variables and functions in Python, Ruby, and Rust, and for column names in SQL. kebab-case shows up where underscores are awkward or invisible in an underlined link — URL slugs, CSS class names and custom properties, HTML attributes, and many CLI flags."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between Title Case and Sentence case?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sentence case capitalizes only the first letter of each sentence, the way ordinary prose is written. Title Case here capitalizes the first letter of every word, which matches the simple style used for headings in many style guides. Note that editorial title case usually leaves short words like \"of\", \"the\", and \"and\" lowercase; this tool does not keep a list of such exceptions, so check headlines by eye if your style guide requires it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the result look odd for unusual input?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The programming cases have to guess where the words are, and that guess is a heuristic. The tool splits on any run of characters that are not letters or digits, and it also inserts a boundary where a lowercase letter or digit is followed by an uppercase one, so parseHTTPResponse becomes parse_http_response rather than one long token. That works well for ordinary identifiers and English sentences, but there are limits: camelCase and PascalCase normalize each word, so an acronym like HTTP comes back as Http, and the split only recognizes Latin letters and digits, so accented and non-Latin characters are dropped by the four programming cases. If the output is not what you expected, space the words out in the input and convert again."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -185,6 +228,15 @@
     }
   });
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

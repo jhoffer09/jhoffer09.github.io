@@ -17,6 +17,49 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where does \"Lorem ipsum\" come from?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The widely cited origin traces the text to De Finibus Bonorum et Malorum, a work on ethics written by Cicero in 45 BC. The passage was garbled and reshuffled at some point during typesetting, which is why \"Lorem ipsum dolor sit amet\" is not quite Latin — it appears to be a truncation of dolorem ipsum. The attribution was popularized by Latin scholar Richard McClintock in the 1990s and is generally accepted, though the exact route from Cicero to the printing trade is not documented."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why use placeholder text at all instead of real copy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Placeholder text lets you judge a layout — line length, spacing, type size, how a column behaves when the text runs long — without anyone reacting to what it says. Real draft copy pulls reviewers into editing sentences during a design review, and repeated filler like \"text text text\" produces unnaturally even blocks that hide spacing problems. Lorem ipsum has roughly the word-length distribution of English prose, so it grays out at about the right density on the page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "When should I pick words, sentences, or paragraphs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use words when you are filling something with a hard length limit: nav items, buttons, product titles, meta descriptions, table cells. Use sentences for captions, tooltips, card summaries, and form help text, where you want one or two complete thoughts. Use paragraphs for article bodies, long-form landing pages, and anything where you need to see how headings, images, and running text interact down the page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are there reasons not to use Lorem ipsum?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, in two situations. If your product's real content is short, unusual, or written in a non-Latin script, Latin filler will mislead you about how the design actually holds up — testing with realistic content is better. And placeholder text should never reach a live page or a search engine, so keep it out of anything indexable and remove it before launch."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -242,6 +285,15 @@
 
   generate();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>

@@ -17,6 +17,9 @@
 
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1115">
+<link rel="apple-touch-icon" href="/assets/favicon.svg">
 <style>
   input[type="datetime-local"] {
     width: 100%;
@@ -58,6 +61,46 @@
     font-size: 1.15rem;
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a Unix timestamp?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It's the number of seconds (or, in the millisecond variant, milliseconds) that have elapsed since midnight UTC on January 1, 1970 — the \"Unix epoch.\" It's a compact, timezone-independent way to represent a point in time, widely used in databases, APIs, and log files."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the tool know if I typed seconds or milliseconds?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "By the number of digits: current-era timestamps in seconds are 10 digits, while the same moment in milliseconds is 13 digits. The tool uses that length as a heuristic. If you have an unusual value near the boundary, double-check the result against the displayed date."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a timestamp be negative?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — that represents a date before January 1, 1970. The tool handles negative timestamps correctly rather than treating them as invalid."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which timezone is shown?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both UTC and your browser's local timezone are shown side by side, since a raw timestamp itself has no timezone — it's just a count of seconds or milliseconds from the epoch."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-header">
@@ -167,6 +210,32 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Timestamp Converter</h2>
+    <ol>
+      <li>To convert a Unix timestamp to a date, paste it into the timestamp field — the tool auto-detects whether it's in seconds or milliseconds based on its length.</li>
+      <li>To convert a date to a timestamp, use the date field — results appear in both seconds and milliseconds.</li>
+      <li>The <strong>current timestamp</strong> box updates live every second, so you can grab "now" without typing anything.</li>
+      <li>Use the copy buttons to grab any individual value.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What is a Unix timestamp?</h3>
+    <p>It's the number of seconds (or, in the millisecond variant, milliseconds) that have elapsed since midnight UTC on January 1, 1970 — the "Unix epoch." It's a compact, timezone-independent way to represent a point in time, widely used in databases, APIs, and log files.</p>
+
+    <h3>How does the tool know if I typed seconds or milliseconds?</h3>
+    <p>By the number of digits: current-era timestamps in seconds are 10 digits, while the same moment in milliseconds is 13 digits. The tool uses that length as a heuristic. If you have an unusual value near the boundary, double-check the result against the displayed date.</p>
+
+    <h3>Can a timestamp be negative?</h3>
+    <p>Yes — that represents a date before January 1, 1970. The tool handles negative timestamps correctly rather than treating them as invalid.</p>
+
+    <h3>Which timezone is shown?</h3>
+    <p>Both UTC and your browser's local timezone are shown side by side, since a raw timestamp itself has no timezone — it's just a count of seconds or milliseconds from the epoch.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -408,6 +477,15 @@
 
   copyOutSecondsBtn.addEventListener('click', function () { copyText(outSeconds.textContent); });
   copyOutMillisBtn.addEventListener('click', function () { copyText(outMillis.textContent); });
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>
