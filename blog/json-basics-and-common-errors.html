@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Basics and the Errors That Break It — QuickToolbox Blog</title>
+<meta name="description" content="A plain-English guide to JSON syntax and the handful of small mistakes — trailing commas, single quotes, unquoted keys — that make parsers fail.">
+<link rel="canonical" href="https://example.com/blog/json-basics-and-common-errors.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>JSON Basics and the Errors That Break It</h1>
+
+  <div class="card" style="max-width:720px">
+    <p>JSON — JavaScript Object Notation — is the format most of the internet uses to move structured data around. APIs return it, configuration files are written in it, and log pipelines are full of it. Its whole appeal is that it is small enough to learn in one sitting, and strict enough that a parser either accepts a document or rejects it outright.</p>
+    <p>That strictness is why JSON errors feel so abrupt. There is no partial credit: one stray comma and the entire file fails to parse. The good news is that the rules are short, and nearly every error you will hit comes from the same small set of mistakes.</p>
+
+    <h2>The rules</h2>
+    <p>A JSON document is a single value. In practice that value is almost always an object or an array:</p>
+    <pre class="output" style="word-break:normal; overflow-x:auto;">{
+  "name": "Ada",
+  "age": 36,
+  "active": true,
+  "tags": ["engineer", "mathematician"],
+  "manager": null
+}</pre>
+    <p>The permitted value types are exactly six:</p>
+    <ul>
+      <li><strong>String</strong> — text in double quotes, e.g. <code>"hello"</code></li>
+      <li><strong>Number</strong> — e.g. <code>42</code>, <code>-3.5</code>, <code>2.1e6</code></li>
+      <li><strong>Boolean</strong> — <code>true</code> or <code>false</code>, lowercase</li>
+      <li><strong>Null</strong> — <code>null</code>, lowercase</li>
+      <li><strong>Object</strong> — <code>{ }</code> holding <code>"key": value</code> pairs separated by commas</li>
+      <li><strong>Array</strong> — <code>[ ]</code> holding an ordered list of values separated by commas</li>
+    </ul>
+    <p>Two rules do most of the work: <strong>all strings use double quotes</strong>, including object keys, and <strong>commas separate items but never follow the last one</strong>. Whitespace between tokens is ignored, so indentation is purely for humans.</p>
+
+    <h2>The mistakes that break it</h2>
+
+    <h3>Trailing commas</h3>
+    <p>A comma after the final item is valid in JavaScript and in most programming languages. It is not valid JSON.</p>
+    <pre class="output" style="word-break:normal; overflow-x:auto;">{ "a": 1, "b": 2, }   ← invalid
+{ "a": 1, "b": 2 }    ← valid</pre>
+    <p>This is the most common JSON error by a wide margin, usually created by deleting the last entry from a list and leaving its comma behind.</p>
+
+    <h3>Single quotes</h3>
+    <p>JSON has no single-quoted strings. <code>{'name': 'Ada'}</code> is a Python dictionary or a JavaScript object literal, not JSON. Both keys and values need double quotes.</p>
+
+    <h3>Unquoted keys</h3>
+    <p>JavaScript lets you write <code>{name: "Ada"}</code>. JSON does not — the key must be a quoted string: <code>{"name": "Ada"}</code>. This trips people up constantly, because copying an object literal out of JavaScript source produces something that looks like JSON and is not.</p>
+
+    <h3>Comments</h3>
+    <p>JSON has no comment syntax. Neither <code>//</code> nor <code>/* */</code> is allowed, which is a real annoyance in config files. Some tools accept them as an extension (JSON5, JSONC, and editors like VS Code for their own settings), but a standard parser will reject them. If you need to annotate a document, add a normal field such as <code>"_comment": "..."</code>.</p>
+
+    <h3><code>undefined</code>, <code>NaN</code>, and friends</h3>
+    <p>There is no <code>undefined</code> in JSON — use <code>null</code>, or omit the key entirely. <code>NaN</code> and <code>Infinity</code> are not valid numbers either. Watch out for numbers with a leading zero (<code>012</code>), a leading plus (<code>+5</code>), or a trailing decimal point (<code>5.</code>); all are rejected. And <code>True</code> or <code>TRUE</code> will fail, since booleans are lowercase.</p>
+
+    <h3>Mismatched or unclosed brackets</h3>
+    <p>Every <code>{</code> needs a <code>}</code> and every <code>[</code> needs a <code>]</code>, correctly nested. Parsers usually report this error at the <em>end</em> of the file ("unexpected end of input") even though the real mistake is much earlier — which is why pretty-printing is the fastest way to find it. Indentation makes an unclosed block obvious at a glance.</p>
+
+    <h3>Unescaped characters inside strings</h3>
+    <p>Double quotes, backslashes, and literal newlines inside a string must be escaped: <code>\"</code>, <code>\\</code>, <code>\n</code>. A Windows file path pasted in raw, like <code>"C:\Users\ada"</code>, is invalid for exactly this reason.</p>
+
+    <h2>Finding the error</h2>
+    <p>Parser messages point at where parsing <em>failed</em>, not necessarily where you went wrong, so read them as a starting point rather than a verdict. Formatting the document first usually makes the real problem visible immediately.</p>
+    <p>Paste your document into our <a href="/tools/json-formatter.html">JSON formatter and validator</a> to pretty-print it and see exactly where it breaks — it runs entirely in your browser, so nothing is uploaded.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+</body>
+</html>

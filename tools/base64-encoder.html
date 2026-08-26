@@ -14,6 +14,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -45,6 +46,34 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Base64 Encoder / Decoder</h2>
+    <ol>
+      <li>To encode, type or paste your text into the Plain text box and press <strong>Encode</strong>. The Base64 result appears in the lower box.</li>
+      <li>To decode, paste a Base64 string into the Base64 box and press <strong>Decode</strong>. The original text appears in the upper box.</li>
+      <li>Use the Copy button under either box to put its contents on your clipboard.</li>
+      <li>Whitespace and line breaks in pasted Base64 are ignored, so a string wrapped across several lines — as email headers and PEM files often are — decodes fine.</li>
+      <li>If decoding fails, check for a truncated string, missing <code>=</code> padding at the end, or characters that are not part of the Base64 alphabet (<code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>+</code>, <code>/</code>).</li>
+      <li>Nothing you enter leaves your browser, so it is safe to use with text you would not want to paste into a remote service.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What is Base64 and why does it exist?</h3>
+    <p>Base64 is a way of writing arbitrary binary data using only 64 printable ASCII characters. It takes three bytes at a time and re-expresses them as four characters, which makes the output about 33% larger than the input. It exists because many older or text-only channels — email bodies, URLs, JSON and XML documents, HTTP headers, source code files — cannot carry raw bytes safely, so the data is re-encoded into characters those channels are guaranteed to pass through unchanged.</p>
+
+    <h3>Is Base64 a form of encryption?</h3>
+    <p>No. Base64 is encoding, not encryption, and it provides no security whatsoever. There is no key and no secret: anyone who sees the string can decode it in seconds with a tool like this one. Never use Base64 to hide passwords, API keys, tokens, or personal data — if something needs to be protected, it needs real encryption, and if it needs to be verified, it needs a signature or a hash.</p>
+
+    <h3>Why does UTF-8 handling matter?</h3>
+    <p>Base64 operates on bytes, but text has to be turned into bytes first, and the choice of encoding decides which bytes those are. The browser's built-in <code>btoa()</code> function assumes every character fits in a single byte, so it throws an error on emoji, accented letters, and any non-Latin script. This tool converts your text to UTF-8 bytes before encoding and decodes strictly back to UTF-8 afterwards, so <code>café</code>, <code>日本語</code>, and 👋 survive a round trip intact.</p>
+
+    <h3>Where will I actually run into Base64?</h3>
+    <p>Common places include <code>data:</code> URIs that embed a small image or font directly in HTML or CSS, HTTP Basic authentication headers, email attachments encoded per MIME, and the header and payload segments of a JSON Web Token. JWTs are a good illustration of the previous point: their contents are Base64url-encoded, which means readable to anyone, and it is the cryptographic signature — not the encoding — that makes them trustworthy.</p>
+  </div>
 </main>
 
 <footer class="site-footer">

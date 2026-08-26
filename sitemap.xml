@@ -2,6 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://example.com/</loc></url>
   <url><loc>https://example.com/about.html</loc></url>
+  <url><loc>https://example.com/blog/</loc></url>
+  <url><loc>https://example.com/blog/how-strong-passwords-actually-work.html</loc></url>
+  <url><loc>https://example.com/blog/json-basics-and-common-errors.html</loc></url>
+  <url><loc>https://example.com/blog/what-is-a-qr-code.html</loc></url>
   <url><loc>https://example.com/tools/qr-code-generator.html</loc></url>
   <url><loc>https://example.com/tools/password-generator.html</loc></url>
   <url><loc>https://example.com/tools/unit-converter.html</loc></url>
@@ -12,4 +16,10 @@
   <url><loc>https://example.com/tools/base64-encoder.html</loc></url>
   <url><loc>https://example.com/tools/case-converter.html</loc></url>
   <url><loc>https://example.com/tools/lorem-ipsum-generator.html</loc></url>
+  <url><loc>https://example.com/tools/text-diff-checker.html</loc></url>
+  <url><loc>https://example.com/tools/regex-tester.html</loc></url>
+  <url><loc>https://example.com/tools/timestamp-converter.html</loc></url>
+  <url><loc>https://example.com/tools/uuid-generator.html</loc></url>
+  <url><loc>https://example.com/tools/hash-generator.html</loc></url>
+  <url><loc>https://example.com/tools/csv-to-json-converter.html</loc></url>
 </urlset>

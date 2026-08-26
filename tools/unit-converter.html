@@ -14,6 +14,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -50,6 +51,33 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Unit Converter</h2>
+    <ol>
+      <li>Choose a <strong>Category</strong> — length, weight, or temperature. Switching categories reloads the unit lists, since you cannot convert metres into kilograms.</li>
+      <li>Type a number into the <strong>Value</strong> field. The result updates live as you type; there is no button to press.</li>
+      <li>Pick the unit you are converting <strong>From</strong> and the unit you want it converted <strong>To</strong>.</li>
+      <li>Read the answer below the inputs. It is written out in full, so you can copy the whole line into notes or a spreadsheet.</li>
+      <li>Negative values work as you would expect, which matters for temperature — <code>-40</code> °C and <code>-40</code> °F are the same point on both scales.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>How precise are the results?</h3>
+    <p>Conversions are done in double-precision floating point and the answer is rounded to six decimal places before display. For everyday length, weight, and temperature work that is well beyond what you need. If you are doing scientific or engineering work with tight tolerances, treat the displayed value as a convenience and carry full precision through your own calculation.</p>
+
+    <h3>Why does temperature need its own formula?</h3>
+    <p>Length and weight units are pure ratios: one metre is always 3.28084 feet, and zero is zero on both scales. Temperature scales have different zero points, so converting requires an offset as well as a factor — Celsius to Fahrenheit is <code>°C × 9/5 + 32</code>, and Celsius to Kelvin is <code>°C + 273.15</code>. Multiplying by a single number would give the wrong answer everywhere except by coincidence.</p>
+
+    <h3>Are these imperial or US customary units?</h3>
+    <p>The inch, foot, yard, and mile are identical in both systems under the 1959 international agreement, so those conversions are unambiguous. Ounces and pounds here are avoirdupois — the ordinary units used for body weight and groceries — not troy ounces, which are heavier and used for precious metals.</p>
+
+    <h3>Why does a converted value sometimes end in a long run of digits?</h3>
+    <p>Many conversions are not exact in binary floating point, so a value that should be a round number can come back as something like 0.9999999999. The six-decimal rounding cleans up nearly all of these cases. If a result still looks slightly off in the final digit, that is the rounding, not an error in the conversion factor.</p>
+  </div>
 </main>
 
 <footer class="site-footer">

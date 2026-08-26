@@ -14,6 +14,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -45,6 +46,37 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the JSON Formatter &amp; Validator</h2>
+    <ol>
+      <li>Paste your JSON into the input box. It is validated as you type, so a syntax error shows up below the buttons within a moment.</li>
+      <li>Read the status line if the input is invalid. It reports the parser's own message, which usually names the unexpected character and its position in the text.</li>
+      <li>Choose an <strong>Indent size</strong> of 2 or 4 spaces, then click <strong>Format / Pretty-print</strong> to rewrite the input with consistent indentation and line breaks.</li>
+      <li>Click <strong>Minify</strong> to strip every optional space and newline, producing the smallest valid representation of the same data.</li>
+      <li>Click <strong>Copy</strong> to put the current contents of the box on your clipboard.</li>
+      <li>Note that formatting and minifying replace the text in place. Keep your original somewhere else if you need to compare against it afterwards.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What does minifying do, and when would I want it?</h3>
+    <p>Minifying removes all whitespace between tokens, so <code>{ "a": 1 }</code> becomes <code>{"a":1}</code>. The data is unchanged — only the formatting is — but the payload gets smaller, which is worth it for API responses, config shipped to a browser, and anything stored at volume. Pretty-print when a human has to read it; minify when a machine does.</p>
+
+    <h3>What usually makes JSON invalid?</h3>
+    <p>The three common culprits are trailing commas after the last item in an object or array, single quotes instead of double quotes, and unquoted keys. Other frequent causes are comments (JSON has none), the bare values <code>NaN</code> and <code>Infinity</code>, and an unescaped newline or quote inside a string. Every key and every string value must be wrapped in double quotes.</p>
+
+    <h3>How is JSON different from a JavaScript object literal?</h3>
+    <p>JSON is a strict text format that happens to resemble JavaScript syntax; a JS object literal is code. JavaScript lets you write unquoted keys, single quotes, trailing commas, comments, functions, and <code>undefined</code>, none of which are legal JSON. So valid JSON will parse as JavaScript, but plenty of valid JavaScript objects are not valid JSON.</p>
+
+    <h3>Is my JSON uploaded to a server?</h3>
+    <p>No. Parsing, formatting, and validation all run in your browser using the built-in <code>JSON.parse</code> and <code>JSON.stringify</code>. Nothing is transmitted or stored, which means you can safely paste in data containing internal identifiers or credentials without it leaving your machine.</p>
+
+    <h3>Does formatting change my data?</h3>
+    <p>Only in ways JSON considers equivalent. The text is parsed and re-serialised, so whitespace is normalised, escape sequences may be rewritten in a canonical form, and numbers are re-emitted from their parsed value — <code>1.0</code> comes back as <code>1</code>. Key order within objects is preserved. Very large integers beyond JavaScript's safe range can lose precision, so avoid round-tripping data that relies on them.</p>
+  </div>
 </main>
 
 <footer class="site-footer">

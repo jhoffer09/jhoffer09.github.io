@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID Generator — QuickToolbox</title>
+<meta name="description" content="Generate random UUID v4 identifiers in your browser, one or up to 100 at a time, with uppercase and hyphen options.">
+<link rel="canonical" href="https://example.com/tools/uuid-generator.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>UUID Generator</h1>
+  <p class="tool-desc">Generate random version 4 UUIDs using your browser's secure random number generator. Nothing is sent to a server.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="uuid-count">How many (1–100)</label>
+        <input type="number" id="uuid-count" min="1" max="100" step="1" value="1">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label><input type="checkbox" id="uuid-uppercase"> Uppercase hex (A–F)</label>
+      </div>
+      <div>
+        <label><input type="checkbox" id="uuid-hyphens" checked> Include hyphens</label>
+      </div>
+    </div>
+
+    <button type="button" id="uuid-generate">Generate</button>
+    <button type="button" id="uuid-copy" class="secondary">Copy all</button>
+
+    <label for="uuid-output">Output (one per line)</label>
+    <textarea id="uuid-output" rows="10" spellcheck="false" readonly placeholder="Click &quot;Generate&quot; to create UUIDs."></textarea>
+
+    <div id="uuid-status" class="output" style="display:none;"></div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="toast">Copied!</div>
+
+<script>
+(function () {
+  var countEl = document.getElementById('uuid-count');
+  var upperEl = document.getElementById('uuid-uppercase');
+  var hyphenEl = document.getElementById('uuid-hyphens');
+  var generateBtn = document.getElementById('uuid-generate');
+  var copyBtn = document.getElementById('uuid-copy');
+  var outputEl = document.getElementById('uuid-output');
+  var statusEl = document.getElementById('uuid-status');
+  var toast = document.getElementById('toast');
+
+  var HEX = '0123456789abcdef';
+
+  function showStatus(message, isError) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = message;
+    statusEl.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    statusEl.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus() {
+    statusEl.style.display = 'none';
+    statusEl.textContent = '';
+  }
+
+  // Manual RFC 4122 version 4 UUID, for browsers without crypto.randomUUID
+  // (which needs a secure context and a fairly recent engine).
+  function fallbackUuidV4() {
+    var bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+
+    // Version 4: high nibble of byte 6 is 0100.
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    // Variant 10xx: top two bits of byte 8.
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+    var hex = '';
+    for (var i = 0; i < 16; i++) {
+      hex += HEX[bytes[i] >> 4] + HEX[bytes[i] & 0x0f];
+    }
+
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) +
+      '-' + hex.slice(16, 20) + '-' + hex.slice(20, 32);
+  }
+
+  function uuidV4() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      try {
+        return crypto.randomUUID();
+      } catch (e) {
+        // Fall through to the manual implementation.
+      }
+    }
+    return fallbackUuidV4();
+  }
+
+  function formatUuid(uuid) {
+    var result = hyphenEl.checked ? uuid : uuid.replace(/-/g, '');
+    return upperEl.checked ? result.toUpperCase() : result.toLowerCase();
+  }
+
+  function generate() {
+    var count = parseInt(countEl.value, 10);
+
+    if (isNaN(count) || count < 1 || count > 100) {
+      showStatus('Enter a count between 1 and 100.', true);
+      return;
+    }
+
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push(formatUuid(uuidV4()));
+    }
+
+    outputEl.value = list.join('\n');
+    showStatus('Generated ' + count + ' UUID' + (count === 1 ? '' : 's') + '.', false);
+  }
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 1200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast, function () {
+        showStatus('Could not copy to the clipboard. Select the text and copy it manually.', true);
+      });
+      return;
+    }
+    outputEl.focus();
+    outputEl.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    showToast();
+  }
+
+  generateBtn.addEventListener('click', generate);
+
+  copyBtn.addEventListener('click', function () {
+    if (!outputEl.value) return;
+    copyText(outputEl.value);
+  });
+
+  // Re-format the UUIDs already on screen when the display options change,
+  // so the toggles don't silently disagree with the visible output.
+  function reformatExisting() {
+    if (!outputEl.value) return;
+    var lines = outputEl.value.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var bare = lines[i].replace(/-/g, '');
+      if (bare.length !== 32) continue;
+      var withHyphens = bare.slice(0, 8) + '-' + bare.slice(8, 12) + '-' +
+        bare.slice(12, 16) + '-' + bare.slice(16, 20) + '-' + bare.slice(20, 32);
+      lines[i] = formatUuid(withHyphens);
+    }
+    outputEl.value = lines.join('\n');
+  }
+
+  upperEl.addEventListener('change', reformatExisting);
+  hyphenEl.addEventListener('change', reformatExisting);
+  countEl.addEventListener('input', clearStatus);
+
+  generate();
+})();
+</script>
+</body>
+</html>

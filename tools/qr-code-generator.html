@@ -14,6 +14,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -48,6 +49,37 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the QR Code Generator</h2>
+    <ol>
+      <li>Type or paste your content into the <strong>Text or URL</strong> box. The QR code redraws automatically a moment after you stop typing.</li>
+      <li>If you are encoding a web address, include the scheme (<code>https://</code>). Without it, some scanners treat the value as plain text instead of a link.</li>
+      <li>Pick a <strong>Size</strong> — 200, 300, or 400 pixels square. This only changes the pixel dimensions of the image; the encoded data is identical.</li>
+      <li>Click <strong>Download PNG</strong> to save the image as <code>qrcode.png</code>.</li>
+      <li>Scan the downloaded file with a phone camera before you use it anywhere. This catches typos and confirms the code resolves to what you expect.</li>
+      <li>For print, place the PNG at a size that keeps the square modules crisp and leave the white border intact — that quiet zone is part of what makes the code scannable.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What kinds of data can a QR code hold?</h3>
+    <p>A QR code stores a string of characters, so anything expressible as text will fit: URLs, plain notes, phone numbers, coordinates, serial numbers. Scanner apps then decide how to act on that string — most detect a URL and offer to open it, while other text is simply displayed.</p>
+
+    <h3>Can this tool make WiFi, vCard, or email QR codes?</h3>
+    <p>Not as presets. This generator encodes exactly the text you enter, with no special formatting applied. You can still produce those codes by typing the format string yourself — for example <code>WIFI:T:WPA;S:NetworkName;P:password;;</code> for WiFi credentials, or <code>mailto:you@example.com</code> for an email link.</p>
+
+    <h3>How much text can I put in one code?</h3>
+    <p>The QR standard tops out around 4,000 characters, but capacity is not the useful limit. More data means more and smaller modules, which makes the code harder for a camera to read — especially in print or at a distance. Keep the payload short; for long content, encode a link to it instead.</p>
+
+    <h3>Does my text get sent to a server?</h3>
+    <p>No. The QR code is drawn in your browser using an open-source JavaScript library, and the text you enter never leaves your device. The page does download that library file from a public CDN when it loads, but that request carries none of your input, and the tool works the same whether the content is a public URL or something private.</p>
+
+    <h3>What is error correction, and why does it matter?</h3>
+    <p>QR codes carry redundant data so they still scan when part of the image is dirty, damaged, or covered by a logo. Higher error-correction levels tolerate more damage but consume capacity, so the same text produces a denser code. This tool uses the library's default level, which is a reasonable middle ground for screen and everyday print use.</p>
+  </div>
 </main>
 
 <footer class="site-footer">

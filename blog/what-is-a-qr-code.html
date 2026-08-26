@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Is a QR Code? — QuickToolbox Blog</title>
+<meta name="description" content="How QR codes store data in a grid of squares, what they are commonly used for, and a few sensible habits for scanning them safely.">
+<link rel="canonical" href="https://example.com/blog/what-is-a-qr-code.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>What Is a QR Code?</h1>
+
+  <div class="card" style="max-width:720px">
+    <p>A QR code — short for "Quick Response" code — is a two-dimensional barcode: a grid of black and white squares that a camera can read. It was developed in Japan in the 1990s for tracking parts in car manufacturing, where ordinary barcodes were too slow and held too little information. Today the same format sits on restaurant tables, event tickets, and payment terminals.</p>
+
+    <h2>How it stores data</h2>
+    <p>A traditional barcode encodes information in the width of vertical stripes, so it only carries data in one direction. A QR code uses both directions at once, which is why it holds far more in the same space — a short URL takes only a small corner of a typical code's capacity.</p>
+    <p>The text you encode is converted to binary, and each small square represents a bit: dark for one value, light for the other. Some of the pattern is structural rather than data. The three large squares in the corners are <strong>finder patterns</strong>, which let a scanner locate the code and work out its orientation — that is why a QR code reads correctly upside down or at an angle. Smaller alignment and timing patterns help it correct for perspective and curvature, so a code on a coffee cup still scans.</p>
+    <p>QR codes also carry <strong>error correction</strong> built into the data, using redundancy that lets a scanner reconstruct the original content even when part of the code is missing. Depending on the level chosen when the code is made, a meaningful share of it can be damaged, smudged, or covered and it will still read. That is the trick behind codes with a logo in the middle: the logo hides real modules and error correction fills the gap. Higher error correction means a denser code for the same content, so there is a trade-off.</p>
+
+    <h2>What people use them for</h2>
+    <ul>
+      <li><strong>Links.</strong> By far the most common use — a menu, a Wi-Fi setup page, a product manual, a review form.</li>
+      <li><strong>Wi-Fi credentials.</strong> A code can carry a network name and password so guests join without typing anything.</li>
+      <li><strong>Tickets and boarding passes.</strong> The code holds a reference the venue's system checks.</li>
+      <li><strong>Payments.</strong> Widespread in many countries for transfers between a customer and a merchant.</li>
+      <li><strong>Contact details.</strong> A vCard adds someone to your address book in one scan.</li>
+      <li><strong>Two-factor authentication setup.</strong> The code you scan when enabling 2FA carries the shared secret your authenticator app needs.</li>
+      <li><strong>Logistics and inventory.</strong> Still the original job: tracking items through a supply chain.</li>
+    </ul>
+
+    <h2>Scanning safely</h2>
+    <p>A QR code is just text, so it cannot itself infect your phone. The risk is in what the text points to: a code is unreadable to humans, so you cannot tell where a link goes until you have opened it. That makes codes a convenient wrapper for a phishing page — and there have been real cases of stickers with fraudulent codes placed over genuine ones on parking meters and payment signs.</p>
+    <p>Two habits cover most of it. Treat an unexpected code the way you would treat an unexpected link in an email — a random sticker or a letter claiming you owe money deserves the same caution. And read the URL your phone previews before tapping through; most camera apps show it first, which is worth a glance when the domain is unfamiliar. Never enter passwords or payment details on a page you reached from a code you did not expect — go to the site yourself instead.</p>
+    <p>None of this makes QR codes dangerous as a technology. They are a convenient way to hand someone a piece of text, and the ordinary caution you already apply to links covers the rest.</p>
+
+    <p>Need one of your own? Our <a href="/tools/qr-code-generator.html">QR code generator</a> turns any text or URL into a downloadable code, generated right in your browser.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+</body>
+</html>

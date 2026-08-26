@@ -14,6 +14,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -55,6 +56,33 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Color Converter &amp; Picker</h2>
+    <ol>
+      <li>Click the color picker swatch to open your operating system's color chooser, or type a HEX code straight into the HEX field.</li>
+      <li>Enter HEX in either form: six digits like <code>#6c8cff</code>, or the three-digit shorthand like <code>#fff</code>, which expands to <code>#ffffff</code>. The leading <code>#</code> is optional.</li>
+      <li>Watch the large swatch and the RGB and HSL boxes update as you type. If the field turns red, the code has the wrong number of digits or contains a character outside <code>0-9</code> and <code>a-f</code>.</li>
+      <li>Use the Copy buttons to put the <code>rgb(...)</code> or <code>hsl(...)</code> string on your clipboard, ready to paste into CSS, a design tool, or a config file.</li>
+      <li>To explore a palette, nudge one HSL component at a time — change lightness for tints and shades of the same color, or shift hue in steps of roughly 30 degrees for related colors.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What is the difference between HEX, RGB, and HSL?</h3>
+    <p>All three describe the same sRGB colors; they are just different notations. HEX (<code>#6c8cff</code>) packs the red, green, and blue channels into six hexadecimal digits and is the most common way to write a fixed color in CSS and design files. RGB (<code>rgb(108, 140, 255)</code>) writes those same three channels as decimal numbers from 0 to 255, which is easier to read and to compute with. HSL (<code>hsl(228, 100%, 71%)</code>) re-describes the color in perceptual terms, which makes it the practical choice when you want to adjust a color rather than just record one.</p>
+
+    <h3>What do the three HSL numbers mean?</h3>
+    <p>Hue is an angle from 0 to 360 degrees around the color wheel: 0 is red, 120 is green, 240 is blue. Saturation runs from 0% (a pure grey) to 100% (the most vivid version of that hue). Lightness runs from 0% (black) through 50% (the fully saturated color) to 100% (white). Because the components are independent, you can build a whole set of tints and shades by holding hue and saturation steady and only moving lightness.</p>
+
+    <h3>How do I choose colors that are readable together?</h3>
+    <p>Readability depends mostly on the contrast in lightness between text and its background, not on hue. As a rough working rule, a large gap in HSL lightness — dark text near 20% on a background near 95%, for example — usually reads well, while two colors within about 20 points of each other rarely do. This tool converts and previews colors only; it does not calculate contrast ratios, so if you need to meet the WCAG thresholds (4.5:1 for normal text, 3:1 for large text), check your final pair in a dedicated contrast checker.</p>
+
+    <h3>Why does the converted value sometimes round differently than another tool?</h3>
+    <p>The HSL values here are rounded to whole numbers for hue and to whole percentages for saturation and lightness, which is what CSS normally expects. Converting HEX to HSL and back can therefore land a digit or two away from where you started. If you need the exact original color, keep the HEX or RGB value as the source of truth and treat HSL as a way to explore adjustments.</p>
+  </div>
 </main>
 
 <footer class="site-footer">

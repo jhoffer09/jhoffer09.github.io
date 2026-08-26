@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unix Timestamp Converter — QuickToolbox</title>
+<meta name="description" content="Convert Unix timestamps to readable UTC and local dates, turn any date back into seconds or milliseconds, and copy the current timestamp.">
+<link rel="canonical" href="https://example.com/tools/timestamp-converter.html">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  input[type="datetime-local"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color-scheme: dark;
+  }
+  .result-grid { margin-top: 16px; }
+  .result-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .result-key {
+    flex: 0 0 150px;
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .result-row .result-val {
+    flex: 1;
+    min-width: 200px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    word-break: break-word;
+  }
+  .now-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Unix Timestamp Converter</h1>
+  <p class="tool-desc">Convert Unix timestamps to readable dates in UTC and your local timezone, and convert any date back to seconds or milliseconds. Everything runs locally in your browser.</p>
+
+  <div class="card">
+    <label>Current timestamp</label>
+    <div class="result-grid">
+      <div class="result-row">
+        <span class="result-key">Seconds</span>
+        <span class="result-val now-value" id="now-seconds">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Milliseconds</span>
+        <span class="result-val now-value" id="now-millis">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Local time</span>
+        <span class="result-val" id="now-local">—</span>
+      </div>
+    </div>
+    <button type="button" id="copy-seconds-btn" class="secondary">Copy seconds</button>
+    <button type="button" id="copy-millis-btn" class="secondary">Copy milliseconds</button>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.1rem; margin:0 0 4px;">Timestamp → date</h2>
+    <label for="ts-input">Unix timestamp</label>
+    <input type="text" id="ts-input" spellcheck="false" autocomplete="off" inputmode="numeric" placeholder="1735689600">
+
+    <div class="row">
+      <div>
+        <label for="ts-unit">Unit</label>
+        <select id="ts-unit">
+          <option value="auto" selected>Auto-detect</option>
+          <option value="s">Seconds</option>
+          <option value="ms">Milliseconds</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" id="convert-ts-btn">Convert to date</button>
+    <button type="button" id="now-ts-btn" class="secondary">Use current time</button>
+
+    <div id="ts-status" class="output" style="display:none;"></div>
+    <div class="result-grid" id="ts-result" style="display:none;">
+      <div class="result-row">
+        <span class="result-key">UTC</span>
+        <span class="result-val" id="out-utc"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">ISO 8601</span>
+        <span class="result-val" id="out-iso"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Local time</span>
+        <span class="result-val" id="out-local"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Local timezone</span>
+        <span class="result-val" id="out-zone"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Relative</span>
+        <span class="result-val" id="out-relative"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.1rem; margin:0 0 4px;">Date → timestamp</h2>
+    <label for="date-input">Date and time (your local timezone)</label>
+    <input type="datetime-local" id="date-input" step="1">
+
+    <button type="button" id="convert-date-btn">Convert to timestamp</button>
+    <button type="button" id="now-date-btn" class="secondary">Use current time</button>
+
+    <div id="date-status" class="output" style="display:none;"></div>
+    <div class="result-grid" id="date-result" style="display:none;">
+      <div class="result-row">
+        <span class="result-key">Seconds</span>
+        <span class="result-val" id="out-seconds"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Milliseconds</span>
+        <span class="result-val" id="out-millis"></span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">UTC</span>
+        <span class="result-val" id="out-date-utc"></span>
+      </div>
+    </div>
+    <button type="button" id="copy-out-seconds-btn" class="secondary" style="display:none;">Copy seconds</button>
+    <button type="button" id="copy-out-millis-btn" class="secondary" style="display:none;">Copy milliseconds</button>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="toast">Copied!</div>
+
+<script>
+  var toast = document.getElementById('toast');
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 1200);
+  }
+
+  function copyText(text) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(showToast);
+  }
+
+  function setStatus(el, message, isError) {
+    el.style.display = 'block';
+    el.textContent = message;
+    el.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    el.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus(el) {
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+
+  function localZoneName() {
+    try {
+      var zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (zone) return zone;
+    } catch (err) { /* fall through to the offset-only label */ }
+    return 'local time';
+  }
+
+  function offsetLabel(date) {
+    // getTimezoneOffset is minutes *behind* UTC, so the sign is inverted.
+    var minutes = -date.getTimezoneOffset();
+    var sign = minutes < 0 ? '-' : '+';
+    var abs = Math.abs(minutes);
+    var hh = String(Math.floor(abs / 60));
+    var mm = String(abs % 60);
+    while (hh.length < 2) hh = '0' + hh;
+    while (mm.length < 2) mm = '0' + mm;
+    return 'UTC' + sign + hh + ':' + mm;
+  }
+
+  function formatLocal(date) {
+    try {
+      return date.toLocaleString(undefined, {
+        weekday: 'short', year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch (err) {
+      return date.toString();
+    }
+  }
+
+  function relativeLabel(ms) {
+    var diff = ms - Date.now();
+    var future = diff > 0;
+    var seconds = Math.round(Math.abs(diff) / 1000);
+    if (seconds < 5) return 'right now';
+
+    var units = [
+      ['year', 31536000],
+      ['month', 2592000],
+      ['day', 86400],
+      ['hour', 3600],
+      ['minute', 60],
+      ['second', 1]
+    ];
+    for (var i = 0; i < units.length; i++) {
+      var size = units[i][1];
+      if (seconds >= size) {
+        var count = Math.floor(seconds / size);
+        var label = count + ' ' + units[i][0] + (count === 1 ? '' : 's');
+        return future ? 'in ' + label : label + ' ago';
+      }
+    }
+    return 'right now';
+  }
+
+  /* ---- Current timestamp (ticks once a second) ---- */
+
+  var nowSecondsEl = document.getElementById('now-seconds');
+  var nowMillisEl = document.getElementById('now-millis');
+  var nowLocalEl = document.getElementById('now-local');
+
+  function tick() {
+    var now = new Date();
+    nowSecondsEl.textContent = String(Math.floor(now.getTime() / 1000));
+    nowMillisEl.textContent = String(now.getTime());
+    nowLocalEl.textContent = formatLocal(now) + ' (' + offsetLabel(now) + ')';
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  document.getElementById('copy-seconds-btn').addEventListener('click', function () {
+    copyText(nowSecondsEl.textContent);
+  });
+  document.getElementById('copy-millis-btn').addEventListener('click', function () {
+    copyText(nowMillisEl.textContent);
+  });
+
+  /* ---- Timestamp -> date ---- */
+
+  var tsInput = document.getElementById('ts-input');
+  var tsUnit = document.getElementById('ts-unit');
+  var tsStatus = document.getElementById('ts-status');
+  var tsResult = document.getElementById('ts-result');
+
+  function hideTsResult() {
+    tsResult.style.display = 'none';
+  }
+
+  function convertTimestamp() {
+    var raw = tsInput.value.trim().replace(/[_,\s]/g, '');
+    if (!raw) {
+      hideTsResult();
+      setStatus(tsStatus, 'Enter a Unix timestamp above to convert it.', false);
+      return;
+    }
+    if (!/^-?\d+(\.\d+)?$/.test(raw)) {
+      hideTsResult();
+      setStatus(tsStatus, 'That is not a valid timestamp — enter digits only (for example 1735689600).', true);
+      return;
+    }
+
+    var value = Number(raw);
+    if (!isFinite(value)) {
+      hideTsResult();
+      setStatus(tsStatus, 'That number is too large to be a valid timestamp.', true);
+      return;
+    }
+
+    var unit = tsUnit.value;
+    var digits = raw.replace(/^-/, '').split('.')[0].length;
+    if (unit === 'auto') {
+      // 10 digits ≈ seconds until the year 2286; 13 digits ≈ milliseconds.
+      unit = digits >= 12 ? 'ms' : 's';
+    }
+
+    var ms = unit === 'ms' ? value : value * 1000;
+    var date = new Date(ms);
+    if (isNaN(date.getTime())) {
+      hideTsResult();
+      setStatus(tsStatus, 'That timestamp is outside the range of dates JavaScript can represent.', true);
+      return;
+    }
+
+    var detected = tsUnit.value === 'auto'
+      ? ' (auto-detected as ' + (unit === 'ms' ? 'milliseconds' : 'seconds') + ')'
+      : '';
+    setStatus(tsStatus, 'Converted ' + raw + detected + '.', false);
+
+    document.getElementById('out-utc').textContent = date.toUTCString();
+    document.getElementById('out-iso').textContent = date.toISOString();
+    document.getElementById('out-local').textContent = formatLocal(date);
+    document.getElementById('out-zone').textContent = localZoneName() + ' (' + offsetLabel(date) + ')';
+    document.getElementById('out-relative').textContent = relativeLabel(ms);
+    tsResult.style.display = 'block';
+  }
+
+  document.getElementById('convert-ts-btn').addEventListener('click', convertTimestamp);
+  tsUnit.addEventListener('change', function () {
+    if (tsInput.value.trim()) convertTimestamp();
+  });
+  tsInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') convertTimestamp();
+  });
+  document.getElementById('now-ts-btn').addEventListener('click', function () {
+    tsInput.value = String(Math.floor(Date.now() / 1000));
+    tsUnit.value = 's';
+    convertTimestamp();
+  });
+
+  /* ---- Date -> timestamp ---- */
+
+  var dateInput = document.getElementById('date-input');
+  var dateStatus = document.getElementById('date-status');
+  var dateResult = document.getElementById('date-result');
+  var outSeconds = document.getElementById('out-seconds');
+  var outMillis = document.getElementById('out-millis');
+  var copyOutSecondsBtn = document.getElementById('copy-out-seconds-btn');
+  var copyOutMillisBtn = document.getElementById('copy-out-millis-btn');
+
+  function hideDateResult() {
+    dateResult.style.display = 'none';
+    copyOutSecondsBtn.style.display = 'none';
+    copyOutMillisBtn.style.display = 'none';
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function toDatetimeLocalValue(date) {
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) +
+      'T' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+  }
+
+  function convertDate() {
+    var raw = dateInput.value;
+    if (!raw) {
+      hideDateResult();
+      setStatus(dateStatus, 'Pick a date and time above to convert it.', false);
+      return;
+    }
+
+    // datetime-local values have no timezone, so `new Date(...)` reads them as
+    // local time — which is what the label promises.
+    var date = new Date(raw);
+    if (isNaN(date.getTime())) {
+      hideDateResult();
+      setStatus(dateStatus, 'That date could not be read. Please pick a valid date and time.', true);
+      return;
+    }
+
+    clearStatus(dateStatus);
+    outSeconds.textContent = String(Math.floor(date.getTime() / 1000));
+    outMillis.textContent = String(date.getTime());
+    document.getElementById('out-date-utc').textContent = date.toUTCString();
+    dateResult.style.display = 'block';
+    copyOutSecondsBtn.style.display = 'inline-block';
+    copyOutMillisBtn.style.display = 'inline-block';
+  }
+
+  document.getElementById('convert-date-btn').addEventListener('click', convertDate);
+  dateInput.addEventListener('change', convertDate);
+  document.getElementById('now-date-btn').addEventListener('click', function () {
+    dateInput.value = toDatetimeLocalValue(new Date());
+    convertDate();
+  });
+
+  copyOutSecondsBtn.addEventListener('click', function () { copyText(outSeconds.textContent); });
+  copyOutMillisBtn.addEventListener('click', function () { copyText(outMillis.textContent); });
+</script>
+</body>
+</html>

@@ -14,6 +14,14 @@ backend, no build step, no server costs.
 - Base64 Encoder / Decoder
 - Text Case Converter
 - Lorem Ipsum Generator
+- Text Diff Checker
+- Regex Tester
+- Timestamp Converter
+- UUID Generator
+- Hash Generator (SHA-1/256/384/512)
+- CSV ⇄ JSON Converter
+
+Plus a small `/blog/` with a few articles for organic search traffic.
 
 ## Run locally
 Any static file server works, e.g.:

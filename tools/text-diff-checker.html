@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Diff Checker — QuickToolbox</title>
+<meta name="description" content="Compare two blocks of text line by line and see exactly which lines were added, removed, or left unchanged — entirely in your browser.">
+<link rel="canonical" href="https://example.com/tools/text-diff-checker.html">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .diff-panes { display: flex; gap: 14px; flex-wrap: wrap; }
+  .diff-panes > div { flex: 1; min-width: 260px; }
+  .diff-output {
+    margin-top: 16px;
+    padding: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    overflow-x: auto;
+  }
+  .diff-line {
+    display: block;
+    padding: 2px 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-left: 3px solid transparent;
+  }
+  .diff-line.added {
+    background: rgba(80, 220, 130, 0.14);
+    border-left-color: rgba(80, 220, 130, 0.7);
+  }
+  .diff-line.removed {
+    background: rgba(255, 107, 107, 0.14);
+    border-left-color: rgba(255, 107, 107, 0.7);
+  }
+  .diff-line.same { color: var(--text-dim); }
+  .diff-marker { display: inline-block; width: 1.2em; color: var(--text-dim); }
+  .diff-line.added .diff-marker { color: rgba(120, 235, 165, 0.95); }
+  .diff-line.removed .diff-marker { color: rgba(255, 138, 138, 0.95); }
+  .diff-summary { margin-top: 16px; color: var(--text-dim); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Text Diff Checker</h1>
+  <p class="tool-desc">Paste two versions of a text to see a line-by-line diff. Nothing is uploaded — the comparison runs locally in your browser.</p>
+
+  <div class="card">
+    <div class="diff-panes">
+      <div>
+        <label for="original-input">Original text</label>
+        <textarea id="original-input" rows="14" spellcheck="false" placeholder="Paste the original version here…"></textarea>
+      </div>
+      <div>
+        <label for="changed-input">Changed text</label>
+        <textarea id="changed-input" rows="14" spellcheck="false" placeholder="Paste the changed version here…"></textarea>
+      </div>
+    </div>
+
+    <button type="button" id="compare-btn">Compare</button>
+    <button type="button" id="clear-btn" class="secondary">Clear</button>
+    <button type="button" id="copy-btn" class="secondary">Copy diff</button>
+
+    <div id="status" class="output" style="display:none;"></div>
+    <div id="diff-summary" class="diff-summary" style="display:none;"></div>
+    <div id="diff-output" class="diff-output" style="display:none;"></div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="toast">Copied!</div>
+
+<script>
+  var originalInput = document.getElementById('original-input');
+  var changedInput = document.getElementById('changed-input');
+  var status = document.getElementById('status');
+  var summary = document.getElementById('diff-summary');
+  var output = document.getElementById('diff-output');
+  var toast = document.getElementById('toast');
+
+  // Plain-text version of the last rendered diff, for the copy button.
+  var lastDiffText = '';
+
+  function showStatus(message, isError) {
+    status.style.display = 'block';
+    status.textContent = message;
+    status.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    status.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus() {
+    status.style.display = 'none';
+    status.textContent = '';
+  }
+
+  function hideResult() {
+    output.style.display = 'none';
+    output.textContent = '';
+    summary.style.display = 'none';
+    summary.textContent = '';
+    lastDiffText = '';
+  }
+
+  function splitLines(text) {
+    // Normalise line endings so CRLF vs LF alone isn't reported as a change.
+    return text.replace(/\r\n?/g, '\n').split('\n');
+  }
+
+  // Classic LCS table over lines. Inputs here are hand-pasted text, so the
+  // O(n*m) table is fine; very large inputs are guarded against below.
+  function lcsTable(a, b) {
+    var table = new Array(a.length + 1);
+    for (var i = 0; i <= a.length; i++) {
+      table[i] = new Int32Array(b.length + 1);
+    }
+    for (var i = a.length - 1; i >= 0; i--) {
+      for (var j = b.length - 1; j >= 0; j--) {
+        if (a[i] === b[j]) {
+          table[i][j] = table[i + 1][j + 1] + 1;
+        } else {
+          table[i][j] = Math.max(table[i + 1][j], table[i][j + 1]);
+        }
+      }
+    }
+    return table;
+  }
+
+  // Walk the LCS table to produce a unified list of {type, text} entries,
+  // where type is 'same', 'removed' or 'added'.
+  function diffLines(a, b) {
+    var table = lcsTable(a, b);
+    var result = [];
+    var i = 0;
+    var j = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) {
+        result.push({ type: 'same', text: a[i] });
+        i++;
+        j++;
+      } else if (table[i + 1][j] >= table[i][j + 1]) {
+        result.push({ type: 'removed', text: a[i] });
+        i++;
+      } else {
+        result.push({ type: 'added', text: b[j] });
+        j++;
+      }
+    }
+    while (i < a.length) {
+      result.push({ type: 'removed', text: a[i] });
+      i++;
+    }
+    while (j < b.length) {
+      result.push({ type: 'added', text: b[j] });
+      j++;
+    }
+    return result;
+  }
+
+  function markerFor(type) {
+    if (type === 'added') return '+';
+    if (type === 'removed') return '-';
+    return ' ';
+  }
+
+  function render(entries) {
+    output.textContent = '';
+    var frag = document.createDocumentFragment();
+    var textLines = [];
+
+    entries.forEach(function (entry) {
+      var line = document.createElement('span');
+      line.className = 'diff-line ' + entry.type;
+
+      var marker = document.createElement('span');
+      marker.className = 'diff-marker';
+      marker.textContent = markerFor(entry.type);
+      line.appendChild(marker);
+
+      // textContent, never innerHTML — user text is never parsed as markup.
+      var body = document.createElement('span');
+      body.textContent = entry.text;
+      line.appendChild(body);
+
+      frag.appendChild(line);
+      textLines.push(markerFor(entry.type) + ' ' + entry.text);
+    });
+
+    output.appendChild(frag);
+    output.style.display = 'block';
+    lastDiffText = textLines.join('\n');
+  }
+
+  function compare() {
+    var originalText = originalInput.value;
+    var changedText = changedInput.value;
+
+    if (!originalText && !changedText) {
+      hideResult();
+      showStatus('Enter text in both boxes above to compare them.', false);
+      return;
+    }
+
+    if (originalText === changedText) {
+      hideResult();
+      showStatus('No differences — the two texts are identical.', false);
+      return;
+    }
+
+    var a = splitLines(originalText);
+    var b = splitLines(changedText);
+
+    // Treat a single trailing empty line (from a final newline) as nothing.
+    if (a.length === 1 && a[0] === '') a = [];
+    if (b.length === 1 && b[0] === '') b = [];
+
+    if (a.length === 0) {
+      showStatus('Original text is empty — every line below counts as added.', false);
+    } else if (b.length === 0) {
+      showStatus('Changed text is empty — every line below counts as removed.', false);
+    } else if (a.length * b.length > 4000000) {
+      hideResult();
+      showStatus('These texts are too large to diff quickly in the browser. Try comparing smaller sections.', true);
+      return;
+    } else {
+      clearStatus();
+    }
+
+    var entries = diffLines(a, b);
+
+    var added = 0;
+    var removed = 0;
+    entries.forEach(function (entry) {
+      if (entry.type === 'added') added++;
+      else if (entry.type === 'removed') removed++;
+    });
+
+    if (added === 0 && removed === 0) {
+      hideResult();
+      showStatus('No differences — the two texts are identical.', false);
+      return;
+    }
+
+    summary.style.display = 'block';
+    summary.textContent = added + ' line' + (added === 1 ? '' : 's') + ' added, ' +
+      removed + ' line' + (removed === 1 ? '' : 's') + ' removed.';
+
+    render(entries);
+  }
+
+  document.getElementById('compare-btn').addEventListener('click', compare);
+
+  document.getElementById('clear-btn').addEventListener('click', function () {
+    originalInput.value = '';
+    changedInput.value = '';
+    hideResult();
+    clearStatus();
+    originalInput.focus();
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    if (!lastDiffText) return;
+    navigator.clipboard.writeText(lastDiffText).then(function () {
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 1200);
+    });
+  });
+</script>
+</body>
+</html>

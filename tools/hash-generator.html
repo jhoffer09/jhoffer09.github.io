@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash Generator — QuickToolbox</title>
+<meta name="description" content="Compute SHA-1, SHA-256, SHA-384, and SHA-512 hashes of any text right in your browser — nothing is uploaded to a server.">
+<link rel="canonical" href="https://example.com/tools/hash-generator.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Hash Generator</h1>
+  <p class="tool-desc">Type or paste text to compute its SHA-1, SHA-256, SHA-384, and SHA-512 hashes. Hashing happens locally using your browser's native Web Crypto API.</p>
+
+  <div class="card">
+    <label for="hash-input">Text to hash</label>
+    <textarea id="hash-input" rows="8" spellcheck="false" placeholder="Type or paste text here — hashes update as you type."></textarea>
+
+    <label>Algorithms</label>
+    <div class="row">
+      <div>
+        <label><input type="checkbox" class="hash-algo" value="SHA-1" checked> SHA-1</label>
+      </div>
+      <div>
+        <label><input type="checkbox" class="hash-algo" value="SHA-256" checked> SHA-256</label>
+      </div>
+      <div>
+        <label><input type="checkbox" class="hash-algo" value="SHA-384" checked> SHA-384</label>
+      </div>
+      <div>
+        <label><input type="checkbox" class="hash-algo" value="SHA-512" checked> SHA-512</label>
+      </div>
+    </div>
+
+    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 14px; margin-bottom: 0;">MD5 isn't offered here: the browser's native crypto API (<code>crypto.subtle.digest</code>) doesn't support it, and this tool uses no external libraries. SHA-1 is included for compatibility with legacy systems, but it is no longer considered secure for signatures or password storage.</p>
+  </div>
+
+  <div class="card">
+    <div id="hash-results"></div>
+    <div id="hash-status" class="output" style="display:none;"></div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="toast">Copied!</div>
+
+<script>
+(function () {
+  var inputEl = document.getElementById('hash-input');
+  var resultsEl = document.getElementById('hash-results');
+  var statusEl = document.getElementById('hash-status');
+  var toast = document.getElementById('toast');
+  var algoBoxes = document.querySelectorAll('.hash-algo');
+
+  var ALGOS = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+  var boxes = {}; // algorithm name -> its output <div>
+  var values = {}; // algorithm name -> current hex string
+
+  function showStatus(message, isError) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = message;
+    statusEl.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    statusEl.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus() {
+    statusEl.style.display = 'none';
+    statusEl.textContent = '';
+  }
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 1200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showToast, function () {
+        showStatus('Could not copy to the clipboard. Select the hash and copy it manually.', true);
+      });
+      return;
+    }
+    var textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(textarea);
+    showToast();
+  }
+
+  // Build one labeled output box + Copy button per algorithm.
+  ALGOS.forEach(function (algo) {
+    var wrapper = document.createElement('div');
+    wrapper.id = 'hash-block-' + algo;
+
+    var label = document.createElement('label');
+    label.textContent = algo;
+    wrapper.appendChild(label);
+
+    var output = document.createElement('div');
+    output.className = 'output';
+    output.style.marginTop = '0';
+    output.textContent = '—';
+    wrapper.appendChild(output);
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'secondary';
+    copyBtn.textContent = 'Copy';
+    copyBtn.addEventListener('click', function () {
+      if (!values[algo]) return;
+      copyText(values[algo]);
+    });
+    wrapper.appendChild(copyBtn);
+
+    resultsEl.appendChild(wrapper);
+    boxes[algo] = { wrapper: wrapper, output: output };
+    values[algo] = '';
+  });
+
+  function selectedAlgos() {
+    var selected = [];
+    for (var i = 0; i < algoBoxes.length; i++) {
+      if (algoBoxes[i].checked) selected.push(algoBoxes[i].value);
+    }
+    return selected;
+  }
+
+  function updateVisibility() {
+    var selected = selectedAlgos();
+    ALGOS.forEach(function (algo) {
+      boxes[algo].wrapper.style.display = selected.indexOf(algo) === -1 ? 'none' : 'block';
+    });
+  }
+
+  // crypto.subtle.digest returns an ArrayBuffer; read it as bytes and
+  // render each byte as two lowercase hex digits.
+  function bufferToHex(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var hex = '';
+    for (var i = 0; i < bytes.length; i++) {
+      hex += bytes[i].toString(16).padStart(2, '0');
+    }
+    return hex;
+  }
+
+  function computeAll() {
+    var selected = selectedAlgos();
+    var text = inputEl.value;
+
+    if (!selected.length) {
+      showStatus('Select at least one algorithm above.', true);
+      return;
+    }
+
+    if (typeof crypto === 'undefined' || !crypto.subtle) {
+      showStatus('This browser does not expose crypto.subtle. It requires a secure context (https:// or localhost).', true);
+      return;
+    }
+
+    clearStatus();
+
+    var data = new TextEncoder().encode(text);
+
+    selected.forEach(function (algo) {
+      crypto.subtle.digest(algo, data).then(function (buffer) {
+        // Ignore a result that arrived after the input changed again.
+        if (inputEl.value !== text) return;
+        var hex = bufferToHex(buffer);
+        values[algo] = hex;
+        boxes[algo].output.textContent = hex;
+      }).catch(function (err) {
+        values[algo] = '';
+        boxes[algo].output.textContent = 'Error: ' + (err && err.message ? err.message : 'could not compute ' + algo);
+      });
+    });
+  }
+
+  var debounceTimer = null;
+  inputEl.addEventListener('input', function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(computeAll, 250);
+  });
+
+  for (var i = 0; i < algoBoxes.length; i++) {
+    algoBoxes[i].addEventListener('change', function () {
+      updateVisibility();
+      computeAll();
+    });
+  }
+
+  updateVisibility();
+  computeAll();
+})();
+</script>
+</body>
+</html>

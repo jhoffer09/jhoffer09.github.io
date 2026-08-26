@@ -14,6 +14,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -44,6 +45,34 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Text Case Converter</h2>
+    <ol>
+      <li>Type or paste your text into the input box, replacing the example sentence.</li>
+      <li>Click the button for the case you want. The result appears in the Result box immediately.</li>
+      <li>Try another button on the same input as often as you like — each conversion runs against the original text, not the previous result, so you never have to undo anything.</li>
+      <li>Press Copy to put the result on your clipboard.</li>
+      <li>Edit the input and click the same button again to refresh the result; the box does not update on its own while you type.</li>
+      <li>For the programming cases, remember that punctuation is treated as a word separator, so a sentence with commas converts cleanly without you having to strip them first.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>What is the difference between camelCase, PascalCase, snake_case, and kebab-case?</h3>
+    <p>All four join words without spaces; they differ in how they mark the boundaries. camelCase lowercases the first word and capitalizes each one after it (<code>userAccountId</code>). PascalCase, sometimes called UpperCamelCase, capitalizes every word including the first (<code>UserAccountId</code>). snake_case lowercases everything and joins with underscores (<code>user_account_id</code>), while kebab-case does the same with hyphens (<code>user-account-id</code>).</p>
+
+    <h3>Which case should I use where?</h3>
+    <p>Conventions vary by language and context, but the common ones are: camelCase for variables, function names, and JSON keys in JavaScript, Java, and C#; PascalCase for class names, types, and React components across most of those languages; snake_case for variables and functions in Python, Ruby, and Rust, and for column names in SQL. kebab-case shows up where underscores are awkward or invisible in an underlined link — URL slugs, CSS class names and custom properties, HTML attributes, and many CLI flags.</p>
+
+    <h3>What is the difference between Title Case and Sentence case?</h3>
+    <p>Sentence case capitalizes only the first letter of each sentence, the way ordinary prose is written. Title Case here capitalizes the first letter of every word, which matches the simple style used for headings in many style guides. Note that editorial title case usually leaves short words like "of", "the", and "and" lowercase; this tool does not keep a list of such exceptions, so check headlines by eye if your style guide requires it.</p>
+
+    <h3>Why does the result look odd for unusual input?</h3>
+    <p>The programming cases have to guess where the words are, and that guess is a heuristic. The tool splits on any run of characters that are not letters or digits, and it also inserts a boundary where a lowercase letter or digit is followed by an uppercase one, so <code>parseHTTPResponse</code> becomes <code>parse_http_response</code> rather than one long token. That works well for ordinary identifiers and English sentences, but there are limits: camelCase and PascalCase normalize each word, so an acronym like <code>HTTP</code> comes back as <code>Http</code>, and the split only recognizes Latin letters and digits, so accented and non-Latin characters are dropped by the four programming cases. If the output is not what you expected, space the words out in the input and convert again.</p>
+  </div>
 </main>
 
 <footer class="site-footer">

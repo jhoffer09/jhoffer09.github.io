@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSV to JSON Converter — QuickToolbox</title>
+<meta name="description" content="Convert CSV to a JSON array of objects, or JSON back to CSV, entirely in your browser — with proper handling of quoted fields.">
+<link rel="canonical" href="https://example.com/tools/csv-to-json-converter.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>CSV to JSON Converter</h1>
+  <p class="tool-desc">Convert CSV into a JSON array of objects, or turn a JSON array back into CSV. Quoted fields, escaped quotes, and newlines inside quotes are handled correctly. Everything runs locally in your browser.</p>
+
+  <div class="card">
+    <label for="direction">Direction</label>
+    <select id="direction">
+      <option value="csv2json" selected>CSV → JSON</option>
+      <option value="json2csv">JSON → CSV</option>
+    </select>
+
+    <label for="input" id="input-label">CSV input (first row = headers)</label>
+    <textarea id="input" rows="12" spellcheck="false"></textarea>
+
+    <div class="row" id="indent-row">
+      <div>
+        <label for="indent-size">JSON indent</label>
+        <select id="indent-size">
+          <option value="2" selected>2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="0">Minified</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" id="convert-btn">Convert</button>
+    <button type="button" id="swap-btn" class="secondary">Use result as input</button>
+    <button type="button" id="clear-btn" class="secondary">Clear</button>
+
+    <div id="status" class="output" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <label for="output" id="output-label">JSON result</label>
+    <textarea id="output" rows="12" spellcheck="false" readonly></textarea>
+    <button type="button" id="copy-btn" class="secondary">Copy result</button>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<div class="copied-toast" id="toast">Copied!</div>
+
+<script>
+(function () {
+  var directionEl = document.getElementById('direction');
+  var inputEl = document.getElementById('input');
+  var inputLabel = document.getElementById('input-label');
+  var outputEl = document.getElementById('output');
+  var outputLabel = document.getElementById('output-label');
+  var indentRow = document.getElementById('indent-row');
+  var indentSize = document.getElementById('indent-size');
+  var statusEl = document.getElementById('status');
+  var toast = document.getElementById('toast');
+
+  var CSV_PLACEHOLDER = 'name,role,notes\nAda,"Engineer, lead","Said ""hello"""\nGrace,Admiral,"Line one\nline two"';
+  var JSON_PLACEHOLDER = '[\n  {"name": "Ada", "role": "Engineer, lead"},\n  {"name": "Grace", "role": "Admiral", "rank": 1}\n]';
+
+  function showStatus(message, isError) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = message;
+    statusEl.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    statusEl.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus() {
+    statusEl.style.display = 'none';
+    statusEl.textContent = '';
+  }
+
+  /* ---------- CSV parsing ---------- */
+
+  // Character-by-character state machine, so commas, doubled quotes ("")
+  // and newlines inside quoted fields are all handled correctly.
+  // Returns an array of rows, each an array of field strings.
+  // Throws an Error with a line/column hint on malformed input.
+  function parseCsv(text) {
+    // Normalise line endings so CRLF and CR files behave like LF.
+    text = text.replace(/\r\n?/g, '\n');
+
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+    var fieldWasQuoted = false;
+    var line = 1;
+    var i = 0;
+
+    while (i < text.length) {
+      var ch = text[i];
+
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"'; // escaped quote
+            i += 2;
+            continue;
+          }
+          inQuotes = false;
+          i++;
+          continue;
+        }
+        if (ch === '\n') line++;
+        field += ch;
+        i++;
+        continue;
+      }
+
+      if (ch === '"') {
+        if (field !== '' || fieldWasQuoted) {
+          throw new Error('Line ' + line + ': unexpected quote in the middle of an unquoted field. ' +
+            'A field containing quotes must be wrapped in quotes, with inner quotes doubled ("").');
+        }
+        inQuotes = true;
+        fieldWasQuoted = true;
+        i++;
+        continue;
+      }
+
+      if (ch === ',') {
+        row.push(field);
+        field = '';
+        fieldWasQuoted = false;
+        i++;
+        continue;
+      }
+
+      if (ch === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+        fieldWasQuoted = false;
+        line++;
+        i++;
+        continue;
+      }
+
+      field += ch;
+      i++;
+    }
+
+    if (inQuotes) {
+      throw new Error('Unterminated quoted field: the input ends while still inside a quoted value ' +
+        '(started before line ' + line + '). Check for a missing closing quote.');
+    }
+
+    // Flush the final field/row unless the file ended with a newline.
+    if (field !== '' || fieldWasQuoted || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    return rows;
+  }
+
+  function csvToJson(text) {
+    if (!text.trim()) throw new Error('Enter some CSV above to convert.');
+
+    var rows = parseCsv(text);
+
+    // Drop rows that are entirely empty (e.g. blank lines between records).
+    rows = rows.filter(function (r) {
+      return !(r.length === 1 && r[0] === '');
+    });
+
+    if (!rows.length) throw new Error('No data found — the CSV appears to be empty.');
+
+    var headers = rows[0];
+
+    for (var h = 0; h < headers.length; h++) {
+      if (headers[h] === '') {
+        throw new Error('Header row: column ' + (h + 1) + ' has an empty name. ' +
+          'Every column in the first row needs a header.');
+      }
+    }
+
+    var seen = {};
+    for (var s = 0; s < headers.length; s++) {
+      if (Object.prototype.hasOwnProperty.call(seen, headers[s])) {
+        throw new Error('Header row: the column name "' + headers[s] + '" appears more than once. ' +
+          'Column names must be unique.');
+      }
+      seen[headers[s]] = true;
+    }
+
+    var result = [];
+    for (var r = 1; r < rows.length; r++) {
+      if (rows[r].length !== headers.length) {
+        throw new Error('Row ' + (r + 1) + ' has ' + rows[r].length + ' field' +
+          (rows[r].length === 1 ? '' : 's') + ' but the header row has ' + headers.length +
+          '. Every row must have the same number of columns.');
+      }
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        obj[headers[c]] = rows[r][c];
+      }
+      result.push(obj);
+    }
+
+    return result;
+  }
+
+  /* ---------- JSON to CSV ---------- */
+
+  function escapeCsvField(value) {
+    var str;
+    if (value === null || value === undefined) {
+      str = '';
+    } else if (typeof value === 'object') {
+      // Flat objects are expected, but don't lose data if one is nested.
+      str = JSON.stringify(value);
+    } else {
+      str = String(value);
+    }
+
+    if (str.indexOf('"') !== -1 || str.indexOf(',') !== -1 ||
+        str.indexOf('\n') !== -1 || str.indexOf('\r') !== -1) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  function jsonToCsv(text) {
+    if (!text.trim()) throw new Error('Enter some JSON above to convert.');
+
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      throw new Error('Invalid JSON: ' + err.message);
+    }
+
+    if (!Array.isArray(parsed)) {
+      throw new Error('Expected a JSON array of objects, but got ' +
+        (parsed === null ? 'null' : typeof parsed) + '. Wrap your data in [ ... ].');
+    }
+
+    if (!parsed.length) throw new Error('The JSON array is empty — there is nothing to convert.');
+
+    // Header row = union of all keys, in first-seen order.
+    var headers = [];
+    var seen = {};
+    for (var i = 0; i < parsed.length; i++) {
+      var item = parsed[i];
+      if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+        throw new Error('Item ' + (i + 1) + ' of the array is ' +
+          (item === null ? 'null' : Array.isArray(item) ? 'an array' : 'a ' + typeof item) +
+          '. Every item must be an object, e.g. {"name": "Ada"}.');
+      }
+      var keys = Object.keys(item);
+      for (var k = 0; k < keys.length; k++) {
+        if (!Object.prototype.hasOwnProperty.call(seen, keys[k])) {
+          seen[keys[k]] = true;
+          headers.push(keys[k]);
+        }
+      }
+    }
+
+    if (!headers.length) throw new Error('The objects in the array have no keys — there are no columns to write.');
+
+    var lines = [headers.map(escapeCsvField).join(',')];
+    for (var r = 0; r < parsed.length; r++) {
+      var row = [];
+      for (var c = 0; c < headers.length; c++) {
+        row.push(escapeCsvField(parsed[r][headers[c]]));
+      }
+      lines.push(row.join(','));
+    }
+
+    return lines.join('\n');
+  }
+
+  /* ---------- UI wiring ---------- */
+
+  function applyDirection() {
+    var toJson = directionEl.value === 'csv2json';
+    inputLabel.textContent = toJson ? 'CSV input (first row = headers)' : 'JSON input (array of flat objects)';
+    outputLabel.textContent = toJson ? 'JSON result' : 'CSV result';
+    inputEl.placeholder = toJson ? CSV_PLACEHOLDER : JSON_PLACEHOLDER;
+    indentRow.style.display = toJson ? 'flex' : 'none';
+  }
+
+  function convert() {
+    try {
+      if (directionEl.value === 'csv2json') {
+        var data = csvToJson(inputEl.value);
+        var indent = parseInt(indentSize.value, 10);
+        outputEl.value = indent > 0 ? JSON.stringify(data, null, indent) : JSON.stringify(data);
+        showStatus('Converted ' + data.length + ' row' + (data.length === 1 ? '' : 's') + ' to JSON.', false);
+      } else {
+        var csv = jsonToCsv(inputEl.value);
+        outputEl.value = csv;
+        var rowCount = csv.split('\n').length - 1;
+        showStatus('Converted ' + rowCount + ' object' + (rowCount === 1 ? '' : 's') + ' to CSV.', false);
+      }
+    } catch (err) {
+      outputEl.value = '';
+      showStatus(err.message, true);
+    }
+  }
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function () { toast.classList.remove('show'); }, 1200);
+  }
+
+  document.getElementById('convert-btn').addEventListener('click', convert);
+
+  document.getElementById('swap-btn').addEventListener('click', function () {
+    if (!outputEl.value) {
+      showStatus('There is no result to move into the input box yet.', true);
+      return;
+    }
+    inputEl.value = outputEl.value;
+    outputEl.value = '';
+    directionEl.value = directionEl.value === 'csv2json' ? 'json2csv' : 'csv2json';
+    applyDirection();
+    clearStatus();
+  });
+
+  document.getElementById('clear-btn').addEventListener('click', function () {
+    inputEl.value = '';
+    outputEl.value = '';
+    clearStatus();
+    inputEl.focus();
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    if (!outputEl.value) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(outputEl.value).then(showToast, function () {
+        showStatus('Could not copy to the clipboard. Select the result and copy it manually.', true);
+      });
+      return;
+    }
+    outputEl.focus();
+    outputEl.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    showToast();
+  });
+
+  directionEl.addEventListener('change', function () {
+    applyDirection();
+    outputEl.value = '';
+    clearStatus();
+  });
+
+  applyDirection();
+})();
+</script>
+</body>
+</html>

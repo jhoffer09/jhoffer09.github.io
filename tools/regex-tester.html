@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regex Tester — QuickToolbox</title>
+<meta name="description" content="Test JavaScript regular expressions live, highlight every match in your sample text, and inspect capture groups — all in your browser.">
+<link rel="canonical" href="https://example.com/tools/regex-tester.html">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  .flag-row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+  .flag-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .flag-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+  .flag-row .flag-note { color: var(--text-dim); font-size: 0.8rem; }
+
+  .preview {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 60px;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+  .preview .match-hit {
+    background: rgba(108, 140, 255, 0.32);
+    border-radius: 3px;
+    color: var(--text);
+    padding: 1px 0;
+  }
+  .preview .match-hit.empty-hit {
+    background: none;
+    border-left: 2px solid rgba(108, 140, 255, 0.9);
+  }
+  .preview .placeholder { color: var(--text-dim); }
+
+  .match-list { margin-top: 16px; }
+  .match-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--bg);
+    font-size: 0.88rem;
+  }
+  .match-item .match-head { color: var(--text-dim); font-size: 0.8rem; margin-bottom: 4px; }
+  .match-item .match-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .match-item ul { margin: 8px 0 0; padding-left: 18px; color: var(--text-dim); }
+  .match-item li { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">QuickToolbox</a>
+    <nav>
+      <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Regex Tester</h1>
+  <p class="tool-desc">Write a JavaScript regular expression and see matches highlighted in your test string as you type. Nothing leaves your browser.</p>
+
+  <div class="card">
+    <label for="pattern-input">Regular expression</label>
+    <input type="text" id="pattern-input" spellcheck="false" autocomplete="off" placeholder="\b\w+@\w+\.\w+\b">
+
+    <div class="flag-row">
+      <label for="flag-g"><input type="checkbox" id="flag-g" checked> g <span class="flag-note">global</span></label>
+      <label for="flag-i"><input type="checkbox" id="flag-i"> i <span class="flag-note">ignore case</span></label>
+      <label for="flag-m"><input type="checkbox" id="flag-m"> m <span class="flag-note">multiline</span></label>
+      <label for="flag-s"><input type="checkbox" id="flag-s"> s <span class="flag-note">dot matches newline</span></label>
+    </div>
+
+    <label for="test-input">Test string</label>
+    <textarea id="test-input" rows="10" spellcheck="false" placeholder="Paste the text you want to test against…"></textarea>
+
+    <div id="status" class="output" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <label>Highlighted preview</label>
+    <div id="preview" class="preview"><span class="placeholder">Matches will be highlighted here.</span></div>
+
+    <label id="matches-label">Matches</label>
+    <div id="match-list" class="match-list"></div>
+  </div>
+
+  <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+</main>
+
+<footer class="site-footer">
+  <p>QuickToolbox — free browser-based tools. <a href="/about.html">About</a></p>
+</footer>
+
+<script>
+  var patternInput = document.getElementById('pattern-input');
+  var testInput = document.getElementById('test-input');
+  var status = document.getElementById('status');
+  var preview = document.getElementById('preview');
+  var matchList = document.getElementById('match-list');
+  var matchesLabel = document.getElementById('matches-label');
+
+  var flagBoxes = [
+    { flag: 'g', el: document.getElementById('flag-g') },
+    { flag: 'i', el: document.getElementById('flag-i') },
+    { flag: 'm', el: document.getElementById('flag-m') },
+    { flag: 's', el: document.getElementById('flag-s') }
+  ];
+
+  // Safety cap so a pathological pattern can't spin forever on a huge input.
+  var MAX_MATCHES = 1000;
+
+  function showStatus(message, isError) {
+    status.style.display = 'block';
+    status.textContent = message;
+    status.style.color = isError ? '#ff6b6b' : 'var(--text-dim)';
+    status.style.borderColor = isError ? '#ff6b6b' : 'var(--border)';
+  }
+
+  function clearStatus() {
+    status.style.display = 'none';
+    status.textContent = '';
+  }
+
+  // Every literal segment of user input goes through this before it is ever
+  // concatenated into an innerHTML string. The only tags in the result are the
+  // <span> wrappers this file writes itself.
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function currentFlags() {
+    var flags = '';
+    flagBoxes.forEach(function (item) {
+      if (item.el.checked) flags += item.flag;
+    });
+    return flags;
+  }
+
+  function resetPreview(message) {
+    preview.innerHTML = '<span class="placeholder"></span>';
+    preview.firstChild.textContent = message;
+    matchList.textContent = '';
+    matchesLabel.style.display = 'none';
+  }
+
+  function collectMatches(regex, text) {
+    var matches = [];
+    if (regex.global) {
+      regex.lastIndex = 0;
+      var m;
+      while ((m = regex.exec(text)) !== null) {
+        matches.push(m);
+        // A zero-length match would otherwise loop forever.
+        if (m[0] === '') regex.lastIndex++;
+        if (matches.length >= MAX_MATCHES) break;
+      }
+    } else {
+      var single = regex.exec(text);
+      if (single) matches.push(single);
+    }
+    return matches;
+  }
+
+  function renderPreview(text, matches) {
+    var html = '';
+    var cursor = 0;
+    matches.forEach(function (m) {
+      var start = m.index;
+      var end = start + m[0].length;
+      if (start > cursor) html += escapeHtml(text.slice(cursor, start));
+      if (m[0] === '') {
+        html += '<span class="match-hit empty-hit"></span>';
+      } else {
+        html += '<span class="match-hit">' + escapeHtml(m[0]) + '</span>';
+      }
+      cursor = Math.max(end, start);
+    });
+    if (cursor < text.length) html += escapeHtml(text.slice(cursor));
+    preview.innerHTML = html;
+  }
+
+  function renderMatchList(matches) {
+    matchList.textContent = '';
+    matchesLabel.style.display = 'block';
+
+    matches.forEach(function (m, i) {
+      var item = document.createElement('div');
+      item.className = 'match-item';
+
+      var head = document.createElement('div');
+      head.className = 'match-head';
+      head.textContent = 'Match ' + (i + 1) + ' — index ' + m.index +
+        ', length ' + m[0].length;
+      item.appendChild(head);
+
+      var value = document.createElement('div');
+      value.className = 'match-value';
+      value.textContent = m[0] === '' ? '(empty match)' : m[0];
+      item.appendChild(value);
+
+      if (m.length > 1) {
+        var list = document.createElement('ul');
+        for (var g = 1; g < m.length; g++) {
+          var li = document.createElement('li');
+          li.textContent = 'Group ' + g + ': ' +
+            (m[g] === undefined ? '(no match)' : JSON.stringify(m[g]));
+          list.appendChild(li);
+        }
+        item.appendChild(list);
+      }
+
+      if (m.groups) {
+        var namedList = document.createElement('ul');
+        var hasNamed = false;
+        for (var name in m.groups) {
+          if (!Object.prototype.hasOwnProperty.call(m.groups, name)) continue;
+          hasNamed = true;
+          var namedLi = document.createElement('li');
+          namedLi.textContent = 'Group "' + name + '": ' +
+            (m.groups[name] === undefined ? '(no match)' : JSON.stringify(m.groups[name]));
+          namedList.appendChild(namedLi);
+        }
+        if (hasNamed) item.appendChild(namedList);
+      }
+
+      matchList.appendChild(item);
+    });
+  }
+
+  function run() {
+    var pattern = patternInput.value;
+    var text = testInput.value;
+
+    if (!pattern) {
+      clearStatus();
+      resetPreview(text ? 'Enter a regular expression above to highlight matches.'
+                        : 'Matches will be highlighted here.');
+      return;
+    }
+
+    var regex;
+    try {
+      regex = new RegExp(pattern, currentFlags());
+    } catch (err) {
+      showStatus('Invalid regular expression: ' + err.message, true);
+      resetPreview('Fix the pattern above to see matches.');
+      return;
+    }
+
+    if (!text) {
+      showStatus('Pattern is valid. Add a test string below to see matches.', false);
+      resetPreview('Enter a test string above to highlight matches.');
+      return;
+    }
+
+    var matches;
+    try {
+      matches = collectMatches(regex, text);
+    } catch (err) {
+      showStatus('Could not run this pattern: ' + err.message, true);
+      resetPreview('Fix the pattern above to see matches.');
+      return;
+    }
+
+    if (matches.length === 0) {
+      showStatus('Pattern is valid, but there are no matches in the test string.', false);
+      // Still show the text so it is obvious nothing was highlighted.
+      preview.textContent = text;
+      matchList.textContent = '';
+      matchesLabel.style.display = 'none';
+      return;
+    }
+
+    var capped = matches.length >= MAX_MATCHES;
+    showStatus(capped
+      ? 'Showing the first ' + MAX_MATCHES + ' matches (there may be more).'
+      : matches.length + ' match' + (matches.length === 1 ? '' : 'es') + ' found.', false);
+
+    renderPreview(text, matches);
+    renderMatchList(matches);
+  }
+
+  var debounceTimer = null;
+  function scheduleRun() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(run, 250);
+  }
+
+  patternInput.addEventListener('input', scheduleRun);
+  testInput.addEventListener('input', scheduleRun);
+  flagBoxes.forEach(function (item) {
+    item.el.addEventListener('change', run);
+  });
+
+  matchesLabel.style.display = 'none';
+</script>
+</body>
+</html>

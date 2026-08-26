@@ -39,6 +39,7 @@
     <a class="brand" href="/">QuickToolbox</a>
     <nav>
       <a href="/#tools">Tools</a>
+      <a href="/blog/">Blog</a>
       <a href="/about.html">About</a>
     </nav>
   </div>
@@ -81,6 +82,33 @@
   </div>
 
   <div class="ad-slot">Ad slot — enable after AdSense approval</div>
+
+  <div class="card">
+    <h2>How to use the Word &amp; Character Counter</h2>
+    <ol>
+      <li>Type directly into the text box, or paste in a draft from a document, email, or editor.</li>
+      <li>Watch the six statistics update on every keystroke — words, characters, characters excluding spaces, sentences, paragraphs, and estimated reading time.</li>
+      <li>Use <strong>Characters</strong> for limits that count spaces, such as tweets and SMS, and <strong>Characters (no spaces)</strong> where a brief specifies that instead.</li>
+      <li>Separate paragraphs with a blank line if you want the paragraph count to match your intent — single line breaks are treated as part of the same paragraph.</li>
+      <li>Edit in place until you are under the limit, then copy the text back out. Nothing is saved, so keep the original in your editor if it matters.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Frequently asked questions</h2>
+
+    <h3>How is a word counted?</h3>
+    <p>The text is trimmed and then split on runs of whitespace, so each unbroken chunk of characters counts as one word. That means a hyphenated compound like "well-known" counts as one, and an em dash with spaces around it counts as its own word. Other tools tokenise differently, so a small difference against a word processor's figure is normal.</p>
+
+    <h3>How is reading time estimated?</h3>
+    <p>It divides the word count by 200 words per minute and rounds to the nearest minute, showing "&lt; 1 min" for anything under about 100 words. Two hundred words per minute is a common average for silent reading of general prose. Dense technical writing reads slower and light copy reads faster, so treat the number as a ballpark rather than a measurement.</p>
+
+    <h3>Why are the sentence and paragraph counts sometimes off?</h3>
+    <p>Both are heuristics working on punctuation and whitespace rather than grammar. Sentences are counted by splitting on runs of <code>.</code>, <code>!</code>, and <code>?</code>, so abbreviations like "Dr." or "e.g." inflate the count, and paragraphs are counted by splitting on blank lines, so a list of single-line items reads as one paragraph. They are reliable for ordinary prose and approximate everywhere else.</p>
+
+    <h3>Is my text uploaded anywhere?</h3>
+    <p>No. All counting happens in your browser as you type, and the text is never sent over the network or stored. Closing or reloading the page discards it entirely, which also means there is no draft to recover afterwards.</p>
+  </div>
 </main>
 
 <footer class="site-footer">
